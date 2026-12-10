@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    'catalog_iq_ai' => [
+        'url' => env('CATALOG_IQ_AI_URL'),
+        'key' => env('CATALOG_IQ_AI_KEY'),
+        'timeout' => (int) env('CATALOG_IQ_AI_TIMEOUT', 90),
+        'connect_timeout' => (int) env('CATALOG_IQ_AI_CONNECT_TIMEOUT', 5),
+        'rate_limit' => (int) env('CATALOG_IQ_CHATBOT_RATE_LIMIT', 10),
+    ],
+
 ];
