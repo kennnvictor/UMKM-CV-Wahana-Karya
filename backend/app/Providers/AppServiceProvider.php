@@ -27,5 +27,20 @@ class AppServiceProvider extends ServiceProvider
 
             return Limit::perMinute($perMinute)->by($request->ip() ?: 'unknown');
         });
+
+        RateLimiter::for('auth-login', function (Request $request): Limit {
+            $email = $request->input('email');
+            $normalizedEmail = is_string($email) ? mb_strtolower(trim($email)) : 'invalid';
+            $identity = $normalizedEmail.'|'.($request->ip() ?: 'unknown');
+            $perMinute = max(1, (int) config('services.auth.login_rate_limit', 5));
+
+            return Limit::perMinute($perMinute)->by(hash('sha256', $identity));
+        });
+
+        RateLimiter::for('auth-login-ip', function (Request $request): Limit {
+            $perMinute = max(1, (int) config('services.auth.login_ip_rate_limit', 30));
+
+            return Limit::perMinute($perMinute)->by('auth-login|'.($request->ip() ?: 'unknown'));
+        });
     }
 }

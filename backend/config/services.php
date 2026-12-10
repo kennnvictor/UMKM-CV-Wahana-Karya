@@ -43,4 +43,9 @@ return [
         'rate_limit' => (int) env('CATALOG_IQ_CHATBOT_RATE_LIMIT', 10),
     ],
 
+    'auth' => [
+        'login_rate_limit' => (int) env('CATALOG_IQ_LOGIN_RATE_LIMIT', 5),
+        'login_ip_rate_limit' => (int) env('CATALOG_IQ_LOGIN_IP_RATE_LIMIT', 30),
+    ],
+
 ];

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureStaff;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -19,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Laravel's global HandleCors middleware reads config/cors.php.
+        $middleware->alias(['staff' => EnsureStaff::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (Throwable $exception, Request $request) {
@@ -27,12 +29,19 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             if ($exception instanceof ValidationException) {
-                return response()->json([
+                $response = response()->json([
                     'status' => 'error',
                     'code' => 'validation_error',
                     'message' => 'Validation failed.',
                     'errors' => $exception->errors(),
                 ], 422);
+
+                if ($request->is('api/v1/auth/*')) {
+                    $response->header('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+                    $response->header('Pragma', 'no-cache');
+                }
+
+                return $response;
             }
 
             $status = match (true) {
@@ -50,22 +59,36 @@ return Application::configure(basePath: dirname(__DIR__))
                 default => 'internal_server_error',
             };
             $message = match ($status) {
-                401 => 'Unauthenticated.',
-                403 => 'Forbidden.',
+                401 => 'Autentikasi diperlukan atau kredensial tidak valid.',
+                403 => 'Anda tidak memiliki akses.',
                 404 => 'Resource not found.',
-                429 => 'Too many requests. Please try again later.',
+                429 => $request->is('api/v1/auth/login')
+                    ? 'Terlalu banyak percobaan. Silakan coba kembali.'
+                    : 'Too many requests. Please try again later.',
                 default => 'An unexpected error occurred.',
             };
+            if ($request->is('api/v1/auth/login') && $status === 429) {
+                $code = 'too_many_requests';
+            }
 
             if ($status >= 500) {
                 report($exception);
                 $status = 500;
             }
 
-            return response()->json([
+            $headers = $exception instanceof HttpExceptionInterface ? $exception->getHeaders() : [];
+
+            $response = response()->json([
                 'status' => 'error',
                 'code' => $code,
                 'message' => $message,
-            ], $status);
+            ], $status, $headers);
+
+            if ($request->is('api/v1/auth/*')) {
+                $response->header('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+                $response->header('Pragma', 'no-cache');
+            }
+
+            return $response;
         });
     })->create();
