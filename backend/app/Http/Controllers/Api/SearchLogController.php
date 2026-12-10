@@ -4,25 +4,16 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreSearchLogRequest;
-use App\Models\Product;
-use App\Models\SearchLog;
+use App\Services\SearchLogService;
 use Illuminate\Http\JsonResponse;
 
 class SearchLogController extends Controller
 {
+    public function __construct(private readonly SearchLogService $searchLogs) {}
+
     public function store(StoreSearchLogRequest $request): JsonResponse
     {
-        $data = $request->validated();
-        $category = $data['category_filter'] ?? 'all';
-        $resultsCount = Product::query()->public()->matchingSearch($data['query'])
-            ->when($category !== 'all', fn ($query) => $query->whereHas('category', fn ($categories) => $categories->where('slug', $category)))
-            ->count();
-
-        $log = SearchLog::query()->create([
-            'query' => $data['query'],
-            'category_filter' => $category,
-            'results_count' => $resultsCount,
-        ]);
+        $log = $this->searchLogs->record($request->validated());
 
         return response()->json([
             'success' => true,

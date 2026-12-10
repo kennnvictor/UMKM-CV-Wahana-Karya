@@ -12,7 +12,7 @@ class Product extends Model
     use HasFactory;
 
     protected $fillable = [
-        'category_id', 'name', 'brand', 'sku', 'price', 'stock', 'stock_status',
+        'category_id', 'product_code', 'name', 'brand', 'sku', 'price', 'stock', 'stock_status',
         'tkdn_status', 'image', 'short_desc', 'description', 'specifications',
         'features', 'tags', 'is_active',
     ];

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Product;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
@@ -31,6 +32,57 @@ class CatalogApiTest extends TestCase
             ->assertJsonPath('message', 'Laravel API connected successfully')
             ->assertJsonStructure(['status', 'message', 'timestamp']);
         Carbon::parse($response->json('timestamp'));
+    }
+
+    public function test_v1_health_uses_standard_envelope(): void
+    {
+        $this->getJson('/api/v1/health')->assertOk()
+            ->assertJsonPath('status', 'success')
+            ->assertJsonPath('data.service', 'Catalog IQ API')
+            ->assertJsonPath('data.version', 'v1')
+            ->assertJsonStructure(['data' => ['timestamp']]);
+    }
+
+    public function test_v1_product_collection_and_detail_use_snake_case_contract(): void
+    {
+        $product = $this->product($this->laptop, [
+            'name' => 'V1 Contract Product',
+            'product_code' => 'WK-010',
+        ]);
+
+        $this->getJson('/api/v1/products')->assertOk()
+            ->assertJsonPath('status', 'success')
+            ->assertJsonPath('data.0.id', $product->id)
+            ->assertJsonPath('data.0.product_code', 'WK-010')
+            ->assertJsonPath('data.0.category_name', 'Laptop & Notebook')
+            ->assertJsonPath('data.0.price_formatted', 'Rp 1.000.000')
+            ->assertJsonMissingPath('data.0.categoryName');
+
+        $this->getJson('/api/v1/products/'.$product->id)->assertOk()
+            ->assertJsonPath('status', 'success')
+            ->assertJsonPath('data.name', 'V1 Contract Product');
+    }
+
+    public function test_v1_errors_follow_standard_contract(): void
+    {
+        $this->getJson('/api/v1/products?sort_by=unsupported')->assertUnprocessable()
+            ->assertJsonPath('status', 'error')
+            ->assertJsonPath('code', 'validation_error')
+            ->assertJsonPath('message', 'Validation failed.')
+            ->assertJsonStructure(['errors' => ['sort_by']]);
+
+        $this->getJson('/api/v1/products/999999')->assertNotFound()
+            ->assertJsonPath('status', 'error')
+            ->assertJsonPath('code', 'not_found');
+    }
+
+    public function test_product_code_is_nullable_but_unique_when_present(): void
+    {
+        $this->product($this->laptop, ['product_code' => 'WK-010']);
+        $this->product($this->desktop, ['sku' => 'TEST-NULL-CODE', 'product_code' => null]);
+
+        $this->expectException(QueryException::class);
+        $this->product($this->desktop, ['sku' => 'TEST-DUP-CODE', 'product_code' => 'WK-010']);
     }
 
     public function test_product_list_has_frontend_fields_and_no_pagination_envelope(): void
@@ -155,12 +207,23 @@ class CatalogApiTest extends TestCase
         $this->postJson('/api/analytics/search-logs', ['query' => 'rate limit test'])->assertTooManyRequests();
     }
 
+    public function test_v1_search_logs_use_standard_success_envelope(): void
+    {
+        $this->product($this->laptop, ['name' => 'Searchable v1 laptop']);
+
+        $this->postJson('/api/v1/analytics/search-logs', [
+            'query' => 'Searchable', 'category_filter' => 'all', 'results_count' => 999,
+        ])->assertCreated()->assertJsonPath('status', 'success')
+            ->assertJsonPath('data.results_count', 1);
+    }
+
     private function product(Category $category, array $attributes = []): Product
     {
         static $sku = 0;
 
         return Product::query()->create(array_merge([
             'category_id' => $category->id,
+            'product_code' => null,
             'name' => 'Test fixture product',
             'sku' => 'TEST-'.(++$sku),
             'price' => 1000000,
