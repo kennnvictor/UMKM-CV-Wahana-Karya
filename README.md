@@ -167,11 +167,11 @@ Untuk format request-response dan pembuatan endpoint di Laravel oleh rekan tim (
 Bagian ini merupakan **Dokumen Guideline Penggunaan Produk Catalog IQ** bagi calon pembeli, staf operasional CV Wahana Karya, dan penguji sistem mulai dari membuka aplikasi hingga memperoleh hasil. *(Versi dokumen terpisah juga tersedia di [USER_GUIDE.md](./USER_GUIDE.md)).*
 
 ### 1. Membuka Aplikasi & Memahami Indikator Status API
-1. Buka aplikasi melalui tautan web yang telah dideploy, atau jalankan secara lokal menggunakan `npm run dev` dan akses `http://localhost:5173`.
-2. Perhatikan **bar informasi paling atas (Topbar)** pada bagian `API:`:
-   - **`API: Laravel Active` (Titik Hijau):** Aplikasi terhubung penuh dengan Backend Laravel dan database MySQL.
-   - **`API: Mock Ready` (Ikon Server Biru):** Server backend belum menyala atau mode standalone aktif; aplikasi otomatis memakai data simulasi lokal agar seluruh fitur tetap dapat dijalankan tanpa error.
-   - **Panel Pengujian UI (Klik tombol `API:`):** Membuka pilihan *Black-Box QA* (`Normal`, `Simulasi Loading State`, `Simulasi Empty State`, `Simulasi Error State`) untuk memeriksa ketahanan antarmuka.
+1. Buka website melalui tautan produksi yang telah dideploy, atau jalankan secara lokal di folder root menggunakan `npm run dev` lalu akses `http://localhost:5173`.
+2. Perhatikan **bar informasi paling atas (Topbar)** dan klik tombol `API:` untuk melihat status koneksi & menu pengujian UI:
+   - **`API: Laravel Active` (Titik Hijau):** Website terhubung aktif ke Backend Laravel (`/api/v1/health`) dan mengambil data langsung dari database.
+   - **`API: Mock Ready` (Ikon Server Biru):** Server backend belum menyala; mode *Smart Fallback* aktif otomatis dengan 11 produk *Product Master V8* agar seluruh fitur tetap dapat dijalankan tanpa error.
+   - **Panel Pengujian UI State (Black-Box QA):** Pilihan `Normal`, `Simulasi Loading State`, `Simulasi Empty State`, dan `Simulasi Error State` untuk menguji ketahanan tampilan setiap halaman.
 
 ### 2. Menelusuri Katalog, Pencarian & Filter Kategori
 1. Pada halaman utama (`/`), ketik kata kunci perangkat pada kolom pencarian (contoh: `laptop`, `notebook`, `desktop`, `komputer`, `kamera`, `lensa sony`, atau `printer`).
@@ -200,9 +200,10 @@ Bagian ini merupakan **Dokumen Guideline Penggunaan Produk Catalog IQ** bagi cal
 
 ### 5. Memantau Executive Dashboard Analitik (Untuk Pemilik/Staf UMKM)
 1. Buka menu **Executive Dashboard** di navigasi atas (`/dashboard`).
-2. Tinjau **4 Kartu Statistik Utama** (*Total Produk Katalog*, *Kategori Aktif*, *Konsultasi AI & SPH*, *Search Logs Terekam*) serta dua grafik interaktif (**Grafik Tren Pencarian & Konsultasi Mingguan** dan **Grafik Donat Proporsi Kategori**; arahkan kursor pada batang/segmen grafik untuk melihat rincian angka).
-3. Pada tabel **Riwayat Pengadaan & Pesanan**, gunakan tombol filter **Semua / Aktual UMKM / Simulasi Sintetis** untuk memilah transaksi.
-4. **Arti Label Penting pada Dashboard:**
-   - **Badge Hijau `✓ Data Aktual UMKM`:** Menandai 2 riwayat transaksi nyata dari CV Wahana Karya yang menjadi acuan asli bisnis.
+2. **Autentikasi Staf (jika Backend Laravel aktif):** Masukkan **Email Staf** dan **Password** pada kartu **Login Staf UMKM** (`POST /api/v1/auth/login`), atau klik **Atau pratinjau Dashboard dengan Data Simulasi Lokal** untuk melihat mode demo tanpa server. Gunakan tombol **Logout Staf** di header bila ingin keluar.
+3. Tinjau **4 Kartu Statistik Utama**, panel ringkasan transaksi aktual vs simulasi (jika tersedia dari Laravel V1), serta dua grafik interaktif (**Grafik Tren Pencarian & Konsultasi Mingguan** dan **Grafik Donat Proporsi Kategori**; arahkan kursor pada batang/segmen grafik untuk melihat rincian angka).
+4. Pada tabel **Riwayat Pengadaan & Pesanan**, gunakan tombol filter **Semua / Aktual UMKM / Simulasi Sintetis** untuk memilah transaksi.
+5. **Arti Label Penting pada Dashboard:**
+   - **Badge Hijau `✓ Data Aktual UMKM`:** Menandai riwayat transaksi nyata dari CV Wahana Karya yang menjadi acuan asli bisnis.
    - **Badge Kuning `Simulasi (Sintetis)`:** Menandai data pesanan buatan yang dibuat khusus untuk simulasi pengujian agar tidak tercampur dengan data transaksi asli.
    - **Tabel *Aktivitas Search Logs Pengguna*:** Menampilkan kata kunci yang dicari pengunjung beserta jumlah hasil (`N Ditemukan` atau `0 Ditemukan`). Pencarian dengan hasil `0 Ditemukan` membantu pemilik UMKM mengidentifikasi perangkat yang diminati pasar tetapi belum tersedia di katalog.
