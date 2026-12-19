@@ -10,7 +10,7 @@ export const productService = {
    */
   async getProducts({ search = '', category = 'all', sortBy = 'default' } = {}) {
     try {
-      const response = await apiClient.get('/products', {
+      const response = await apiClient.get('/v1/products', {
         params: {
           search: search || undefined,
           category: category !== 'all' ? category : undefined,
@@ -65,7 +65,7 @@ export const productService = {
    */
   async getProductById(id) {
     try {
-      const response = await apiClient.get(`/products/${id}`);
+      const response = await apiClient.get(`/v1/products/${id}`);
       const rawItem = response.data?.data || response.data;
       const normalized = normalizeProduct(rawItem);
 
@@ -98,7 +98,7 @@ export const productService = {
    */
   async getCategories() {
     try {
-      const response = await apiClient.get('/categories');
+      const response = await apiClient.get('/v1/categories');
       const rawList = Array.isArray(response.data)
         ? response.data
         : response.data?.data || [];

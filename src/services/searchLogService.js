@@ -4,14 +4,14 @@ import { normalizeSearchLog } from './normalizers';
 
 export const searchLogService = {
   /**
-   * Mencatat aktivitas pencarian pengguna (Search Logs) ke Backend Laravel
-   * Endpoint: POST /api/analytics/search-logs
+   * Mencatat aktivitas pencarian pengguna (Search Logs) ke Backend Laravel V1
+   * Endpoint: POST /api/v1/analytics/search-logs
    */
   async recordSearch({ query, categoryFilter = 'all', resultsCount = 0 }) {
     if (!query || query.trim() === '') return { logged: false };
 
     try {
-      await apiClient.post('/analytics/search-logs', {
+      await apiClient.post('/v1/analytics/search-logs', {
         query: query.trim(),
         category_filter: categoryFilter,
         results_count: resultsCount,
@@ -27,12 +27,12 @@ export const searchLogService = {
   },
 
   /**
-   * Mengambil daftar riwayat search logs dari API Laravel
-   * Endpoint: GET /api/analytics/search-logs
+   * Mengambil daftar riwayat search logs dari API Laravel V1 (Terproteksi Staff)
+   * Endpoint: GET /api/v1/analytics/search-logs
    */
   async getSearchLogs() {
     try {
-      const response = await apiClient.get('/analytics/search-logs');
+      const response = await apiClient.get('/v1/analytics/search-logs');
       const rawLogs = Array.isArray(response.data)
         ? response.data
         : response.data?.data || [];
@@ -43,6 +43,13 @@ export const searchLogService = {
         isMock: false,
       };
     } catch (error) {
+      const httpStatus = error?.response?.status;
+      if (httpStatus === 401 || httpStatus === 403) {
+        const authErr = new Error('Autentikasi staff dibutuhkan untuk mengakses log pencarian.');
+        authErr.code = 'AUTH_REQUIRED';
+        throw authErr;
+      }
+
       if (USE_MOCK_FALLBACK) {
         return { success: true, data: MOCK_SEARCH_LOGS, isMock: true };
       }

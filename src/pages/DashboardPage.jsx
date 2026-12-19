@@ -11,9 +11,21 @@ import {
   CheckCircle2,
   Database,
   Inbox,
+  Lock,
+  LogOut,
+  Loader2,
 } from 'lucide-react';
 import analyticsService from '../services/analyticsService';
 import searchLogService from '../services/searchLogService';
+import authService from '../services/authService';
+import {
+  MOCK_DASHBOARD_STATS,
+  MOCK_WEEKLY_TRENDS,
+  MOCK_ORDERS,
+  MOCK_CATEGORY_DISTRIBUTION,
+  MOCK_TRENDING_SEARCHES,
+} from '../data/mockDashboard';
+import { MOCK_SEARCH_LOGS } from '../data/mockSearchLogs';
 import { useAppState } from '../context/appState';
 import { WeeklyTrendsChart, CategoryDonutChart } from '../components/dashboard/DashboardCharts';
 import { LoadingState, EmptyState, ErrorState } from '../components/common/StateFeedback';
@@ -26,11 +38,18 @@ export default function DashboardPage() {
   const [isMock, setIsMock] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [authRequired, setAuthRequired] = useState(false);
+  const [staffUser, setStaffUser] = useState(() => authService.getStoredAuth().user);
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [loginLoading, setLoginLoading] = useState(false);
+  const [loginError, setLoginError] = useState(null);
   const [orderFilter, setOrderFilter] = useState('all');
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);
     setError(null);
+    setAuthRequired(false);
     try {
       const [dashRes, logsRes] = await Promise.all([
         analyticsService.getDashboardSummary(),
@@ -41,7 +60,11 @@ export default function DashboardPage() {
       setApiSearchLogs(logsRes.data || []);
       setIsMock(Boolean(dashRes.isMock));
     } catch (err) {
-      setError(err.message || 'Gagal memuat data analitik dashboard dari API Laravel.');
+      if (err.code === 'AUTH_REQUIRED') {
+        setAuthRequired(true);
+      } else {
+        setError(err.message || 'Gagal memuat data analitik dashboard dari API Laravel.');
+      }
       setSummaryData(null);
     } finally {
       setLoading(false);
@@ -60,11 +83,16 @@ export default function DashboardPage() {
           setApiSearchLogs(logsRes.data || []);
           setIsMock(Boolean(dashRes.isMock));
           setError(null);
+          setAuthRequired(false);
         }
       })
       .catch((err) => {
         if (active) {
-          setError(err.message || 'Gagal memuat data analitik dashboard dari API Laravel.');
+          if (err.code === 'AUTH_REQUIRED') {
+            setAuthRequired(true);
+          } else {
+            setError(err.message || 'Gagal memuat data analitik dashboard dari API Laravel.');
+          }
           setSummaryData(null);
         }
       })
@@ -76,11 +104,56 @@ export default function DashboardPage() {
     };
   }, []);
 
+  const handleStaffLogin = async (e) => {
+    e.preventDefault();
+    if (!loginEmail.trim() || !loginPassword) return;
+    setLoginLoading(true);
+    setLoginError(null);
+    try {
+      const { user } = await authService.login({
+        email: loginEmail.trim(),
+        password: loginPassword,
+      });
+      setStaffUser(user);
+      setLoginPassword('');
+      await loadDashboard();
+    } catch (err) {
+      setLoginError(
+        err?.response?.data?.message || err.message || 'Email atau password staff tidak valid.'
+      );
+    } finally {
+      setLoginLoading(false);
+    }
+  };
+
+  const handleStaffLogout = async () => {
+    await authService.logout();
+    setStaffUser(null);
+    await loadDashboard();
+  };
+
+  const handleUseDemoFallback = () => {
+    setAuthRequired(false);
+    setError(null);
+    setIsMock(true);
+    setApiSearchLogs(MOCK_SEARCH_LOGS);
+    setSummaryData({
+      stats: MOCK_DASHBOARD_STATS,
+      orders: MOCK_ORDERS,
+      weeklyTrends: MOCK_WEEKLY_TRENDS,
+      categoryDistribution: MOCK_CATEGORY_DISTRIBUTION,
+      trendingSearches: MOCK_TRENDING_SEARCHES,
+      catalogAnalytics: null,
+      transactionAnalytics: null,
+      searchAnalytics: null,
+      dataAvailability: null,
+    });
+  };
+
   // Gabungkan search logs lokal dengan mock/API jika menggunakan mock mode
   const combinedSearchLogs = useMemo(() => {
     if (qaViewMode === 'empty') return [];
     if (!isMock) return apiSearchLogs;
-    // Gabungkan entri terbaru dari sesi pengguna tanpa duplikasi id
     const seenIds = new Set(localSearchLogs.map((l) => l.id));
     const merged = [...localSearchLogs, ...apiSearchLogs.filter((l) => !seenIds.has(l.id))];
     return merged.slice(0, 12);
@@ -101,6 +174,75 @@ export default function DashboardPage() {
     return <LoadingState variant="dashboard" />;
   }
 
+  if (authRequired && qaViewMode === 'normal') {
+    return (
+      <div className="max-w-md mx-auto px-4 py-16">
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-lg p-7 space-y-5">
+          <div className="text-center space-y-2">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
+              <Lock className="w-6 h-6" />
+            </div>
+            <h2 className="text-xl font-black text-slate-950">Login Staf UMKM</h2>
+            <p className="text-xs text-slate-500 leading-relaxed">
+              Backend Laravel aktif dan endpoint <code className="text-blue-700">/api/v1/analytics/summary</code> terproteksi autentikasi Sanctum. Masuk dengan akun staf untuk melihat data riil.
+            </p>
+          </div>
+
+          <form onSubmit={handleStaffLogin} className="space-y-3.5">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Email Staf</label>
+              <input
+                type="email"
+                required
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+                placeholder="staff@wahanakarya.id"
+                className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Password</label>
+              <input
+                type="password"
+                required
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+
+            {loginError && (
+              <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl">
+                {loginError}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={loginLoading}
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white text-sm font-bold transition-colors"
+            >
+              {loginLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+              <span>Masuk ke Dashboard</span>
+            </button>
+          </form>
+
+          <div className="pt-3 border-t border-slate-100 text-center">
+            <button
+              type="button"
+              onClick={handleUseDemoFallback}
+              className="text-xs font-bold text-slate-600 hover:text-blue-600 underline"
+            >
+              Atau pratinjau Dashboard dengan Data Simulasi Lokal
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (qaViewMode === 'error' || error || !summaryData) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16">
@@ -108,9 +250,9 @@ export default function DashboardPage() {
           title="Gagal Memuat Dashboard Analitik"
           message={
             error ||
-            'Tidak dapat mengambil statistik dan grafik dari endpoint API Laravel (/api/analytics/summary).'
+            'Tidak dapat mengambil statistik dan grafik dari endpoint API Laravel (/api/v1/analytics/summary).'
           }
-          endpointHint="GET /api/analytics/summary"
+          endpointHint="GET /api/v1/analytics/summary"
           onRetry={() => {
             if (qaViewMode === 'error') setQaViewMode('normal');
             loadDashboard();
@@ -121,7 +263,25 @@ export default function DashboardPage() {
   }
 
   const isEmptyQa = qaViewMode === 'empty';
-  const { stats, categoryDistribution, weeklyTrends, trendingSearches } = summaryData;
+  const {
+    stats,
+    categoryDistribution,
+    weeklyTrends,
+    trendingSearches,
+    transactionAnalytics,
+    searchAnalytics,
+  } = summaryData;
+
+  const totalOrdersCount =
+    (stats.actualOrdersCount || 0) + (stats.simulatedOrdersCount || 0);
+  const thirdCardValue =
+    stats.totalInquiriesThisMonth !== null && stats.totalInquiriesThisMonth !== undefined
+      ? stats.totalInquiriesThisMonth
+      : totalOrdersCount;
+  const thirdCardLabel =
+    stats.totalInquiriesThisMonth !== null && stats.totalInquiriesThisMonth !== undefined
+      ? 'Konsultasi AI & SPH'
+      : 'Total Pesanan Terdata';
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
@@ -142,7 +302,7 @@ export default function DashboardPage() {
                 }`}
               >
                 <Database className="w-3 h-3" />
-                {backendStatus.connected && !isMock ? 'Sumber: API Laravel' : 'Sumber: API Mock Ready'}
+                {backendStatus.connected && !isMock ? 'Sumber: API Laravel V1' : 'Sumber: API Mock Ready'}
               </span>
             </div>
 
@@ -154,9 +314,22 @@ export default function DashboardPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-auto bg-white border border-slate-200 px-3.5 py-2 rounded-2xl text-xs font-semibold text-slate-700 shadow-2xs">
-            <Calendar className="w-4 h-4 text-blue-600" />
-            <span>Capstone Asah 2026 • Dicoding</span>
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            {staffUser && !isMock && (
+              <button
+                type="button"
+                onClick={handleStaffLogout}
+                className="inline-flex items-center gap-1.5 bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-200 px-3 py-2 rounded-2xl text-xs font-bold text-slate-700 hover:text-rose-700 transition-colors"
+                title={`Logout (${staffUser.email})`}
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Logout Staf</span>
+              </button>
+            )}
+            <div className="flex items-center gap-2 bg-white border border-slate-200 px-3.5 py-2 rounded-2xl text-xs font-semibold text-slate-700 shadow-2xs">
+              <Calendar className="w-4 h-4 text-blue-600" />
+              <span>Capstone Asah 2026 • Dicoding</span>
+            </div>
           </div>
         </div>
 
@@ -170,7 +343,7 @@ export default function DashboardPage() {
             <p className="leading-relaxed">
               Sesuai ketentuan pengujian proyek, sistem ini membedakan secara tegas antara{' '}
               <strong className="text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-md font-bold">
-                ✓ 2 Riwayat Transaksi Aktual
+                ✓ {stats.actualOrdersCount ?? 2} Riwayat Transaksi Aktual
               </strong>{' '}
               resmi dari CV Wahana Karya dengan{' '}
               <strong className="text-amber-900 bg-amber-200/80 px-2 py-0.5 rounded-md font-bold">
@@ -197,7 +370,7 @@ export default function DashboardPage() {
             {isEmptyQa ? 0 : stats.totalProducts}
           </p>
           <span className="inline-block text-[11px] font-semibold text-emerald-600 mt-1">
-            ✓ Ready Stock KBLI 47411
+            ✓ Master V8 • KBLI 47411
           </span>
         </div>
 
@@ -214,25 +387,29 @@ export default function DashboardPage() {
             {isEmptyQa ? 0 : stats.activeCategories}
           </p>
           <span className="inline-block text-[11px] font-semibold text-indigo-600 mt-1">
-            Laptop, Desktop, Jaringan, Server
+            Laptop, PC AIO, Printer, Aksesoris
           </span>
         </div>
 
         <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-              Konsultasi AI & SPH
+              {thirdCardLabel}
             </span>
             <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
               <ShoppingCart className="w-5 h-5" />
             </div>
           </div>
           <p className="text-3xl font-black text-slate-950 mt-2">
-            {isEmptyQa ? 0 : stats.totalInquiriesThisMonth}
+            {isEmptyQa ? 0 : thirdCardValue}
           </p>
           <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 mt-1">
             <TrendingUp className="w-3.5 h-3.5" />
-            {isEmptyQa ? '0% bulan ini' : `+18.4% • Konversi ${stats.conversionRate || '30%'}`}
+            {isEmptyQa
+              ? '0% bulan ini'
+              : stats.conversionRate
+                ? `Konversi ${stats.conversionRate}`
+                : `${stats.actualOrdersCount ?? 0} aktual • ${stats.simulatedOrdersCount ?? 0} simulasi`}
           </span>
         </div>
 
@@ -249,10 +426,46 @@ export default function DashboardPage() {
             {isEmptyQa ? 0 : stats.totalSearchQueries}
           </p>
           <span className="inline-block text-[11px] font-semibold text-purple-600 mt-1">
-            Pencatatan Query Calon Klien
+            {searchAnalytics?.simulated?.total_searches
+              ? `Simulasi DS: ${searchAnalytics.simulated.total_searches} kueri`
+              : 'Pencatatan Query Calon Klien'}
           </span>
         </div>
       </div>
+
+      {/* Ringkasan Analitik Transaksi Backend V1 (jika tersedia dari Laravel) */}
+      {transactionAnalytics && !isEmptyQa && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-emerald-50/70 border border-emerald-200 rounded-3xl p-5 space-y-1.5">
+            <span className="text-xs font-extrabold text-emerald-900 uppercase tracking-wider">
+              ✓ Transaksi Aktual UMKM (Database Laravel)
+            </span>
+            <div className="flex items-baseline justify-between pt-1">
+              <span className="text-2xl font-black text-emerald-950">
+                Rp {(transactionAnalytics.actual?.order_value || 0).toLocaleString('id-ID')}
+              </span>
+              <span className="text-xs font-bold text-emerald-800">
+                {transactionAnalytics.actual?.order_count || 0} PO •{' '}
+                {transactionAnalytics.actual?.ordered_quantity || 0} Unit
+              </span>
+            </div>
+          </div>
+          <div className="bg-amber-50/70 border border-amber-200 rounded-3xl p-5 space-y-1.5">
+            <span className="text-xs font-extrabold text-amber-900 uppercase tracking-wider">
+              Transaksi Simulasi Sintetis (Database Laravel)
+            </span>
+            <div className="flex items-baseline justify-between pt-1">
+              <span className="text-2xl font-black text-amber-950">
+                Rp {(transactionAnalytics.simulated?.order_value || 0).toLocaleString('id-ID')}
+              </span>
+              <span className="text-xs font-bold text-amber-800">
+                {transactionAnalytics.simulated?.order_count || 0} PO •{' '}
+                {transactionAnalytics.simulated?.ordered_quantity || 0} Unit
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Section Grafik Analitik (Weekly Trends Bar Chart & Category Donut Chart) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
@@ -314,7 +527,11 @@ export default function DashboardPage() {
           <EmptyState
             icon={Inbox}
             title="Belum Ada Data Pesanan"
-            description="Tidak ditemukan riwayat transaksi untuk filter yang dipilih."
+            description={
+              transactionAnalytics
+                ? 'Ringkasan agregat transaksi tersedia pada panel di atas; daftar baris pesanan individual belum diekspos oleh endpoint.'
+                : 'Tidak ditemukan riwayat transaksi untuk filter yang dipilih.'
+            }
             actionLabel={orderFilter !== 'all' || isEmptyQa ? 'Tampilkan Semua Data' : null}
             onAction={() => {
               setOrderFilter('all');
@@ -404,7 +621,9 @@ export default function DashboardPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-slate-500">{item.count} dicari</span>
-                    <span className="text-emerald-600 font-bold">{item.trend}</span>
+                    {item.trend && (
+                      <span className="text-emerald-600 font-bold">{item.trend}</span>
+                    )}
                   </div>
                 </div>
               ))}

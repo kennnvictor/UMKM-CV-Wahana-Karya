@@ -9,7 +9,14 @@ export function formatRupiah(amount) {
   return `Rp ${numeric.toLocaleString('id-ID')}`;
 }
 
-function inferStatusType(stockStatus, stockNum) {
+function inferStatusType(stockStatus, stockNum, availabilityStatus = '', listingStatus = '') {
+  const avail = String(availabilityStatus || '').toLowerCase();
+  const list = String(listingStatus || '').toLowerCase();
+  if (avail === 'rejected' || list.includes('ditolak')) return 'rejected';
+  if (avail === 'discontinued') return 'discontinued';
+  if (avail === 'on_request' || list.includes('turun')) return 'unlisted';
+  if (avail === 'listed' || list === 'tayang') return 'active';
+
   const s = String(stockStatus || '').toLowerCase();
   if (s.includes('kurasi ditolak')) return 'rejected';
   if (s.includes('tidak diproduksi')) return 'discontinued';
@@ -19,7 +26,14 @@ function inferStatusType(stockStatus, stockNum) {
 }
 
 export function getProductStatusStyle(product) {
-  const type = product?.statusType || inferStatusType(product?.stockStatus, product?.stock);
+  const type =
+    product?.statusType ||
+    inferStatusType(
+      product?.stockStatus,
+      product?.stock,
+      product?.availabilityStatus,
+      product?.listingStatus
+    );
   switch (type) {
     case 'active':
       return {
@@ -109,6 +123,9 @@ export function normalizeProduct(raw) {
     raw.stock_status ||
     (stockNum > 0 ? 'Tayang' : 'Tidak Tayang (Cek PIC)');
 
+  const availabilityStatus = raw.availabilityStatus || raw.availability_status || null;
+  const listingStatus = raw.listingStatus || raw.listing_status || null;
+
   return {
     id: raw.id,
     productCode: raw.productCode || raw.product_code || raw.sku || `WK-${raw.id}`,
@@ -124,7 +141,13 @@ export function normalizeProduct(raw) {
     tax: raw.tax || 'PPN 12%',
     stock: stockNum,
     stockStatus,
-    statusType: raw.statusType || raw.status_type || inferStatusType(stockStatus, stockNum),
+    availabilityStatus,
+    listingStatus,
+    requiresConfirmation: Boolean(raw.requiresConfirmation ?? raw.requires_confirmation),
+    statusType:
+      raw.statusType ||
+      raw.status_type ||
+      inferStatusType(stockStatus, stockNum, availabilityStatus, listingStatus),
     statusNote: raw.statusNote || raw.status_note || null,
     tkdnStatus: raw.tkdnStatus || raw.tkdn_status || null,
     image:
