@@ -68,7 +68,7 @@ export default function ProductQuickViewModal({ product, isOpen, onClose }) {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
             {/* Image */}
             <div className="md:col-span-5 space-y-3">
-              <div className="relative aspect-4/3 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
+              <div className="relative aspect-16/10 rounded-2xl overflow-hidden bg-slate-900 border border-slate-200">
                 <img
                   src={product.image}
                   alt={product.name}

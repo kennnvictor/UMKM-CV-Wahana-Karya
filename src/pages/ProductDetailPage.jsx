@@ -178,7 +178,7 @@ export default function ProductDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         {/* Left Column: Product Image & Procurement Credential (5 cols) */}
         <div className="lg:col-span-5 space-y-5">
-          <div className="relative aspect-4/3 rounded-3xl overflow-hidden bg-white border border-slate-200/90 shadow-md">
+          <div className="relative aspect-16/10 rounded-3xl overflow-hidden bg-slate-900 border border-slate-200/90 shadow-md">
             <img
               src={product.image}
               alt={product.name}
