@@ -1,154 +1,112 @@
-# Catalog IQ - CV. Wahana Karya 🚀
-> **Platform Katalog Cerdas dan Responsif untuk Mempermudah Akses Informasi serta Konsultasi Pengadaan Barang pada CV Wahana Karya.**
-> 
-> *Program Capstone Asah 2026 led by Dicoding supported by GoTo*  
-> **ID Tim Capstone:** `A26-CS258`  
-> **UMKM:** CV. Wahana Karya (KBLI 47411 - Perdagangan Eceran Komputer dan Perlengkapannya)  
-> **Penanggung Jawab Frontend:** Victor Kenji Santoso (`fs239b6y1753`)  
-> **Penanggung Jawab Backend:** Muhammad Arrafi Rakka (`fs006b6y1921`)  
+# Catalog IQ — CV Wahana Karya
 
----
+Catalog IQ adalah katalog pengadaan digital untuk membantu pelanggan menemukan produk komputer dan perlengkapannya, memahami informasi katalog, lalu melanjutkan konsultasi dengan PIC CV Wahana Karya. Dashboard menyediakan ringkasan katalog dan aktivitas pencarian bagi staf yang berwenang.
 
-## 📋 Ringkasan Checklist Tugas Kenji (Frontend)
+Proyek ini merupakan capstone ASAH 2026, tim A26-CS258. Implementasi menghubungkan React/Vite, Laravel API, MySQL, dan layanan AI FastAPI berbasis klasifikasi intent serta RAG.
 
-Seluruh checklist tugas Kenji (Tahap 1 & Tahap 2) telah selesai diimplementasikan secara komprehensif:
+## Fitur utama
 
-### Tahap 1 — Setup & Fondasi
-- [x] **Setup project React + Vite dan repository GitHub**
-- [x] **Setup struktur folder, routing, dan styling frontend (Tailwind CSS v4 + Lucide Icons)**
-- [x] **Buat layout utama website, navbar responsif, dan footer resmi UMKM**
-- [x] **Buat rancangan halaman katalog, detail produk, chatbot AI (RAG), dan dashboard analitik**
-- [x] **Buat komponen dasar seperti product card, search bar debounced, category filter, badge, dan modal chat**
-- [x] **Siapkan API client (Axios) serta konfigurasi URL Backend Laravel dengan intelligent fallback**
+- **Katalog digital:** daftar produk publik, pencarian, filter kategori, pengurutan, dan halaman detail.
+- **Chatbot AI:** pertanyaan katalog dikirim melalui Laravel ke FastAPI; kredensial AI tetap di server.
+- **Dashboard analitik:** endpoint ringkasan dan riwayat pencarian dilindungi autentikasi Sanctum serta role staf.
 
-### Tahap 2 — Integrasi API, Grafik, & UI States
-- [x] **Bangun halaman katalog responsif** (`HomePage` + grid 1-4 kolom + brand showcase)
-- [x] **Integrasikan daftar dan detail produk dengan API Laravel** (`productService` + normalizer `snake_case`/`camelCase`)
-- [x] **Implementasi search bar dan filter kategori** (`SearchBar`, `CategoryFilter`, pengurutan, & pencatatan Search Logs)
-- [x] **Implementasi halaman atau komponen detail produk** (`ProductDetailPage` lembar KAK + `ProductQuickViewModal` + kalkulator unit)
-- [x] **Tambahkan tombol WhatsApp PIC pada alur katalog** (`WhatsAppButton` dengan pre-filled jumlah unit & estimasi harga ke Pak Dwi)
-- [x] **Bangun tampilan chatbot menggunakan response sementara** (`ChatbotPage` & `ChatWidget` dengan simulasi RAG, Guardrails, & kartu rekomendasi)
-- [x] **Bangun dashboard awal dengan grafik dan kartu statistik dari API** (`WeeklyTrendsChart` + `CategoryDonutChart` + kartu metrik + tabel Aktual vs Simulasi)
-- [x] **Tambahkan loading state, empty state, dan error state** (`StateFeedback.jsx` + QA State Preview Switcher pada topbar Navbar)
+## Arsitektur
 
----
-
-## 💻 Tech Stack Frontend
-
-- **Library & Framework:** [React 19](https://react.dev/) + [Vite](https://vite.dev/)
-- **Styling:** [Tailwind CSS v4](https://tailwindcss.com/)
-- **Routing:** [React Router DOM v7](https://reactrouter.com/)
-- **HTTP Client:** [Axios](https://axios-http.com/)
-- **Icons:** [Lucide React](https://lucide.dev/)
-- **Typography:** Font *Inter* (Sesuai panduan format Capstone Dicoding)
-
----
-
-## 🗂️ Struktur Folder Proyek
-
-```text
-CAPSTONE PROJECT/
-├── public/                 # Static public assets
-├── src/
-│   ├── assets/             # Gambar & ikon statis
-│   ├── components/
-│   │   ├── catalog/        # ProductCard, ProductQuickViewModal, SearchBar, CategoryFilter
-│   │   ├── chatbot/        # Floating ChatWidget, Prompts
-│   │   ├── common/         # Navbar, Footer, Badge, WhatsAppButton, StateFeedback
-│   │   └── dashboard/      # DashboardCharts (WeeklyTrendsChart & CategoryDonutChart)
-│   ├── context/
-│   │   └── AppStateContext.jsx  # Status API Laravel, QA UI States, & local search logs
-│   ├── data/
-│   │   ├── mockProducts.js    # Data katalog perangkat IT CV Wahana Karya
-│   │   ├── mockDashboard.js   # Statistik, grafik mingguan, 2 Riwayat Aktual + Simulasi
-│   │   └── mockSearchLogs.js  # Riwayat pencarian query klien
-│   ├── layouts/
-│   │   └── MainLayout.jsx     # Master layout (Navbar + Outlet + Footer + Floating Chat)
-│   ├── pages/
-│   │   ├── HomePage.jsx          # Katalog utama, hero banner, search, filter & quick view
-│   │   ├── ProductDetailPage.jsx # Spesifikasi KAK lengkap, kalkulator unit & WhatsApp CTA
-│   │   ├── ChatbotPage.jsx       # Konsultasi AI RAG (Mode Response Sementara & Live API)
-│   │   ├── DashboardPage.jsx     # Dashboard Analitik (Grafik, Kartu Statistik, & Logs)
-│   │   └── NotFoundPage.jsx      # Error 404 handler
-│   ├── services/
-│   │   ├── api.js                # Axios client & health check Laravel
-│   │   ├── normalizers.js        # Normalisasi payload JSON Laravel (snake_case/camelCase)
-│   │   ├── productService.js     # Layanan katalog & detail produk API Laravel
-│   │   ├── chatService.js        # Integrasi AI RAG + response sementara lokal
-│   │   ├── analyticsService.js   # Metrik, grafik mingguan, & perbandingan pesanan
-│   │   └── searchLogService.js   # Pencatatan search query pengguna
-│   ├── App.jsx             # Konfigurasi routing
-│   ├── main.jsx            # Entry point React
-│   └── index.css           # Styling dasar & Tailwind CSS
-├── .env                    # Variabel environment URL Backend
-├── .env.example
-├── LARAVEL_API_SPEC.md     # Spesifikasi kontrak API untuk rekan Backend (Arrafi)
-├── package.json
-└── vite.config.js
+```mermaid
+flowchart LR
+    Browser[React + Vite<br/>Vercel] -->|HTTPS JSON /api/v1| Laravel[Laravel 12 API<br/>Railway]
+    Laravel -->|Eloquent| MySQL[(MySQL<br/>Railway)]
+    Laravel -->|POST /chat<br/>X-API-Key server-side| FastAPI[FastAPI + Intent + RAG<br/>Railway]
+    FastAPI --> Gemini[Gemini API]
 ```
 
----
+React tidak mengakses FastAPI secara langsung. Laravel menangani validasi, katalog, autentikasi staf, analytics, dan adapter chatbot.
 
-## ✨ Fitur-Fitur Utama Frontend
+## Status deployment
 
-### 1. Katalog Produk Digital Responsif
-- Menampilkan ragam komputasi: Laptop Bisnis (Lenovo ThinkPad, ASUS ExpertBook), PC Desktop & All-in-One (Dell OptiPlex, HP ProOne), Switch Jaringan (MikroTik), Server NAS (Synology), dan UPS Kantor (APC).
-- Filter kategori dinamis dan pengurutan (harga termurah, tertinggi, nama A-Z).
-- Fitur pencarian instan (*live search*) yang otomatis mencatat kata kunci ke *Search Logs* untuk analisis UMKM.
-- Penanda status kualifikasi **TKDN + BMP** dan status stok siap kirim.
+- Frontend production: [umkm-cv-wahana-karya.vercel.app](https://umkm-cv-wahana-karya.vercel.app).
+- Laravel API production: [umkm-cv-wahana-karya-production-a0abc861.up.railway.app](https://umkm-cv-wahana-karya-production-a0abc861.up.railway.app).
+- Backend terintegrasi dengan Laravel Railway dan CORS telah diverifikasi berdasarkan laporan pengujian tim. Login dan analytics API production juga telah diuji langsung.
+- Dashboard frontend belum dinyatakan sepenuhnya terverifikasi; final acceptance testing masih diperlukan.
 
-### 2. Integrasi Tombol WhatsApp PIC Resmi (Pak Dwi)
-- Sesuai Use Case CV Wahana Karya, tombol WhatsApp terintegrasi pada navbar, footer, kartu produk, dan halaman detail.
-- Otomatis membuat teks pra-isi (*pre-filled message*) yang menyertakan nama produk, SKU, dan estimasi harga untuk mempercepat proses penerbitan Surat Penawaran Harga (SPH).
+Database production dilaporkan berisi 11 produk tersimpan (8 publik), 2 pesanan aktual, 40 pesanan simulasi, dan 50 search log simulasi. Angka ini berasal dari status deployment yang diberikan tim dan dapat berubah seiring operasi.
 
-### 3. AI Chatbot Konsultasi Pengadaan (RAG & Intent Classification)
-- Hadir dalam 2 mode: **Floating Widget** di pojok kanan bawah pada seluruh halaman, dan **Halaman Interaktif Dedicated** (`/chatbot`).
-- Mendukung sitasi sumber *Knowledge Base*, klasifikasi *Intent*, dan pembatasan konteks (*Guardrails*) khusus pengadaan IT UMKM.
-- Otomatis mendeteksi konteks produk jika pengguna membuka chatbot dari halaman detail barang.
+## Struktur repository
 
-### 4. Dashboard Analitik UMKM (Pemenuhan Main Quest Capstone)
-- Ringkasan metrik: Total Produk Aktif, Kategori, Konsultasi SPH, dan Total Search Logs.
-- **Pelabelan Data Simulasi Wajib:** Membedakan secara tegas dan transparan antara **2 Riwayat Transaksi Aktual** CV Wahana Karya dengan **Data Pesanan Simulasi (Sintetis)** menggunakan badge khusus.
-- Visualisasi persentase distribusi kategori produk dan tren kata kunci pencarian klien.
-- Tabel riwayat *Search Logs* untuk mengetahui kebutuhan perangkat yang paling banyak dicari calon klien.
+```text
+.
+├── src/                         # React/Vite frontend
+├── public/                      # Asset frontend
+├── backend/                     # Laravel API, migration, test, tool
+├── docs/                        # Panduan API, deploy, data, pengguna
+├── main.py, rag_engine.py       # FastAPI/RAG service
+├── requirements.txt             # Dependency FastAPI
+├── Dockerfile                   # Docker service AI di root
+├── README_Gen_AI.md             # Dokumentasi teknis tim GenAI
+├── LARAVEL_API_SPEC.md          # Spesifikasi frontend historis
+└── package.json                 # React/Vite
+```
 
----
+Data import privat disimpan di `backend/storage/app/private/` dan path tersebut di-ignore Git. Workbook `product_master_v8.xlsx` di root masih terlacak Git dan perlu dipertahankan sampai dependensinya terhadap FastAPI selesai diperiksa. Jangan menaruh file rahasia atau dataset privat di `public/`.
 
-## 🔌 Mode Koneksi Backend Laravel
+## Prasyarat lokal
 
-Frontend ini dilengkapi dengan **Smart Fallback Mechanism**:
-1. **Jika Backend Laravel Aktif (`http://localhost:8000/api`):** Frontend otomatis menggunakan data riil dari database MySQL melalui API Laravel.
-2. **Jika Backend Belum Dijalankan (Pengembangan Mandiri Frontend):** Frontend secara otomatis menggunakan data mock cerdas sehingga UI dapat di-demo, diuji coba, dan dinilai tanpa mengalami error `Network Failure` atau layar putih. Status koneksi ditampilkan pada topbar Navbar.
+- Node.js dan npm sesuai versi project.
+- PHP 8.3+, Composer, dan extension Laravel yang dibutuhkan.
+- MySQL 8 untuk integrasi lokal penuh; pengujian otomatis menggunakan database terisolasi.
+- Akses ke FastAPI hanya diperlukan untuk uji chatbot langsung.
 
----
+## Quick start
 
-## 🚀 Panduan Menjalankan
+### Laravel API
 
-### Prasyarat
-- Node.js (v18 atau lebih baru)
-- npm / pnpm / yarn
+```powershell
+cd backend
+composer install
+Copy-Item .env.example .env
+php artisan key:generate
+```
 
-### Langkah Instalasi
-```bash
-# 1. Masuk ke direktori proyek
-cd "d:\Dicoding\CAPSTONE PROJECT"
+Atur koneksi database lokal, CORS, serta konfigurasi AI di `.env` menggunakan [panduan backend](backend/README.md). Untuk database lokal baru, jalankan migration dan kategori:
 
-# 2. Pastikan file .env tersedia (sudah dibuat secara otomatis)
-# VITE_API_BASE_URL=http://localhost:8000/api
+```powershell
+php artisan migrate
+php artisan db:seed --class=CatalogCategorySeeder
+php artisan serve --host=127.0.0.1 --port=8000
+```
 
-# 3. Jalankan server development
+### React/Vite
+
+```powershell
+cd ..
+npm install
+Copy-Item .env.example .env
 npm run dev
 ```
 
-Aplikasi dapat diakses pada browser di: `http://localhost:5173`
+Frontend lokal biasanya tersedia di `http://localhost:5173`; Laravel API di `http://127.0.0.1:8000/api/v1`. Sesuaikan `VITE_API_BASE_URL` bila port berbeda. Lihat [deployment guide](docs/DEPLOYMENT_GUIDE.md) untuk konfigurasi hosted.
 
-### Build untuk Produksi
-```bash
-npm run build
-```
-Hasil build siap dideploy ke platform hosting (seperti Vercel) yang berada di direktori `dist/`.
+## Dokumentasi
 
----
+- [Backend Laravel dan command operasional](backend/README.md)
+- [Kontrak API v1](docs/API_DOCUMENTATION.md)
+- [Panduan deployment](docs/DEPLOYMENT_GUIDE.md)
+- [Panduan dataset dan provenance](docs/DATA_GUIDE.md)
+- [Panduan pengguna UMKM](docs/USER_GUIDE.md)
+- [Dokumentasi service GenAI](README_Gen_AI.md)
+- [Spesifikasi API historis frontend](LARAVEL_API_SPEC.md)
 
-## 🤝 Kolaborasi dengan Backend Laravel
-Untuk format request-response dan pembuatan endpoint di Laravel oleh rekan tim (Arrafi), silakan membaca dokumentasi panduan lengkap pada [LARAVEL_API_SPEC.md](file:///d:/Dicoding/CAPSTONE%20PROJECT/LARAVEL_API_SPEC.md).
+Dokumentasi API di `docs/API_DOCUMENTATION.md` mengikuti route dan kode backend saat ini. Spesifikasi historis dapat berbeda dari implementasi.
+
+## Tim A26-CS258
+
+- Muhammad Arrafi Rakka — Backend Developer.
+- Victor Kenji Santoso — Frontend Developer.
+- Muhammad Arifin Ilham — Data Science Specialist.
+- Najwa Agustin — Data Science Specialist.
+- Wina Okta Ramadhani — Next-Gen AI Engineer.
+- Aditya Mahyudi Ramadhan — Next-Gen AI Engineer.
+
+## Kontribusi dan keamanan
+
+Jangan commit `.env`, API key, token, private key, database lokal, atau data transaksi/search privat. Gunakan `.env.example` sebagai template placeholder. Jangan menjalankan command import tanpa meninjau dry-run dan target environment terlebih dahulu.
