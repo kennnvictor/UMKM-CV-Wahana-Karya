@@ -11,19 +11,21 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import chatService from '../../services/chatService';
+import { useAppState } from '../../context/appState';
 import WhatsAppButton from '../common/WhatsAppButton';
 
 let widgetMsgSeq = 500;
 const nextWidgetMsgId = () => ++widgetMsgSeq;
 
 export default function ChatWidget({ defaultOpen = false, initialProductId = null }) {
+  const { backendStatus } = useAppState();
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const [messages, setMessages] = useState([
     {
       id: 1,
       sender: 'ai',
       text: 'Halo! Saya **Asisten Cerdas CV Wahana Karya**. Ada yang ingin ditanyakan terkait spesifikasi, sertifikasi TKDN, atau konsultasi pengadaan barang IT kantor?',
-      isTemporaryResponse: true,
+      isTemporaryResponse: false,
       time: 'Baru saja',
     },
   ]);
@@ -138,8 +140,14 @@ export default function ChatWidget({ defaultOpen = false, initialProductId = nul
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="font-extrabold text-sm leading-tight">AI Asisten Wahana</h3>
-                  <span className="bg-amber-500/20 text-amber-300 text-[10px] font-mono px-1.5 py-0.2 rounded font-bold">
-                    Simulasi
+                  <span
+                    className={`text-[10px] font-mono px-1.5 py-0.2 rounded font-bold ${
+                      backendStatus.connected
+                        ? 'bg-emerald-500/20 text-emerald-300'
+                        : 'bg-amber-500/20 text-amber-300'
+                    }`}
+                  >
+                    {backendStatus.connected ? 'Live AI' : 'Simulasi'}
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-400 leading-tight">

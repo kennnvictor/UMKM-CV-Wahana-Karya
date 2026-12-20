@@ -101,15 +101,15 @@ export function WeeklyTrendsChart({ data = [] }) {
                     </div>
                     <div className="flex justify-between text-blue-300">
                       <span>Pencarian:</span>
-                      <span className="font-bold font-mono">{item.searches}</span>
+                      <span className="font-bold font-mono">{item.searches ?? '-'}</span>
                     </div>
                     <div className="flex justify-between text-indigo-300">
                       <span>AI Chatbot:</span>
-                      <span className="font-bold font-mono">{item.chatbotSessions}</span>
+                      <span className="font-bold font-mono">{item.chatbotSessions ?? '-'}</span>
                     </div>
                     <div className="flex justify-between text-emerald-300">
                       <span>Inquiry SPH:</span>
-                      <span className="font-bold font-mono">{item.inquiries}</span>
+                      <span className="font-bold font-mono">{item.inquiries ?? '-'}</span>
                     </div>
                   </div>
                 )}
@@ -124,22 +124,22 @@ export function WeeklyTrendsChart({ data = [] }) {
                 {/* Bar 1: Searches */}
                 <div
                   className="relative z-10 w-3 sm:w-5 bg-blue-600 hover:bg-blue-500 rounded-t-md transition-all duration-500"
-                  style={{ height: `${Math.max(searchPct, 4)}%` }}
-                  title={`Pencarian: ${item.searches}`}
+                  style={{ height: `${item.searches ? Math.max(searchPct, 4) : 0}%` }}
+                  title={`Pencarian: ${item.searches ?? '-'}`}
                 ></div>
 
                 {/* Bar 2: AI Chatbot */}
                 <div
                   className="relative z-10 w-3 sm:w-5 bg-indigo-500 hover:bg-indigo-400 rounded-t-md transition-all duration-500"
-                  style={{ height: `${Math.max(chatPct, 4)}%` }}
-                  title={`AI Chatbot: ${item.chatbotSessions}`}
+                  style={{ height: `${item.chatbotSessions ? Math.max(chatPct, 4) : 0}%` }}
+                  title={`AI Chatbot: ${item.chatbotSessions ?? '-'}`}
                 ></div>
 
                 {/* Bar 3: Inquiries */}
                 <div
                   className="relative z-10 w-3 sm:w-5 bg-emerald-500 hover:bg-emerald-400 rounded-t-md transition-all duration-500"
-                  style={{ height: `${Math.max(inquiryPct, 4)}%` }}
-                  title={`Inquiry SPH: ${item.inquiries}`}
+                  style={{ height: `${item.inquiries ? Math.max(inquiryPct, 4) : 0}%` }}
+                  title={`Inquiry SPH: ${item.inquiries ?? '-'}`}
                 ></div>
               </div>
             );

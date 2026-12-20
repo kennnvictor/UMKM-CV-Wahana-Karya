@@ -45,7 +45,11 @@ export default function ProductDetailPage() {
       const allRes = await productService.getProducts({
         category: res.data.category,
       });
-      const others = (allRes.data || []).filter((p) => String(p.id) === String(id) ? false : true);
+      const others = (allRes.data || []).filter(
+        (p) =>
+          String(p.id) !== String(res.data.id) &&
+          String(p.productCode).toLowerCase() !== String(res.data.productCode || '').toLowerCase()
+      );
       setRelatedProducts(others.slice(0, 3));
     } catch (err) {
       if (err.code === 'NOT_FOUND') {
@@ -76,7 +80,11 @@ export default function ProductDetailPage() {
           category: res.data.category,
         });
         if (active) {
-          const others = (allRes.data || []).filter((p) => String(p.id) !== String(id));
+          const others = (allRes.data || []).filter(
+            (p) =>
+              String(p.id) !== String(res.data.id) &&
+              String(p.productCode).toLowerCase() !== String(res.data.productCode || '').toLowerCase()
+          );
           setRelatedProducts(others.slice(0, 3));
         }
       })

@@ -9,6 +9,12 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import WhatsAppButton from './WhatsAppButton';
+import {
+  WHATSAPP_PHONE,
+  WHATSAPP_PIC_NAME,
+  formatWhatsAppDisplay,
+  getWhatsAppDirectUrl,
+} from '../../services/whatsapp';
 
 export default function Footer() {
   return (
@@ -78,9 +84,18 @@ export default function Footer() {
               <div className="flex items-start gap-3">
                 <Phone className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 <div>
-                  <span className="block font-bold text-white text-sm">Pak Dwi</span>
+                  <span className="block font-bold text-white text-sm">
+                    {WHATSAPP_PIC_NAME.split('(')[0].trim()}
+                  </span>
                   <span className="text-slate-400 text-xs">PIC Resmi CV Wahana Karya</span>
-                  <span className="block text-emerald-400 font-mono mt-0.5">+62 812-3456-7890</span>
+                  <a
+                    href={getWhatsAppDirectUrl(WHATSAPP_PHONE)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block text-emerald-400 hover:text-emerald-300 font-mono mt-0.5 transition-colors"
+                  >
+                    {formatWhatsAppDisplay(WHATSAPP_PHONE)}
+                  </a>
                 </div>
               </div>
 

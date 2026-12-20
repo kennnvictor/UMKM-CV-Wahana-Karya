@@ -60,26 +60,50 @@ export const productService = {
   },
 
   /**
-   * Mengambil detail satu produk berdasarkan ID atau product_code (WK-001..WK-011)
-   * Endpoint: GET /api/products/{id}
+   * Mengambil detail satu produk berdasarkan ID numerik (/v1/products/{id})
+   * atau product_code (WK-001..WK-011) secara aman
    */
   async getProductById(id) {
-    try {
-      const response = await apiClient.get(`/v1/products/${id}`);
-      const rawItem = response.data?.data || response.data;
-      const normalized = normalizeProduct(rawItem);
+    const cleanId = String(id || '').trim();
+    const isNumericId = /^\d+$/.test(cleanId);
 
-      if (!normalized) {
-        throw new Error('Data produk kosong.');
+    try {
+      if (isNumericId) {
+        const response = await apiClient.get(`/v1/products/${cleanId}`);
+        const rawItem = response.data?.data || response.data;
+        const normalized = normalizeProduct(rawItem);
+
+        if (!normalized) {
+          throw new Error('Data produk kosong.');
+        }
+
+        return { success: true, data: normalized, isMock: false };
       }
 
-      return { success: true, data: normalized, isMock: false };
+      // Endpoint /v1/products/{id} Laravel V1 hanya menerima integer ID -> lookup via daftar produk V1
+      const listRes = await this.getProducts();
+      const matched = (listRes.data || []).find(
+        (p) =>
+          String(p.productCode).toLowerCase() === cleanId.toLowerCase() ||
+          String(p.id).toLowerCase() === cleanId.toLowerCase()
+      );
+      if (matched) {
+        return { success: true, data: matched, isMock: Boolean(listRes.isMock) };
+      }
+
+      const notFoundErr = new Error('Produk tidak ditemukan di katalog.');
+      notFoundErr.code = 'NOT_FOUND';
+      throw notFoundErr;
     } catch (error) {
+      if (error.code === 'NOT_FOUND' && !USE_MOCK_FALLBACK) {
+        throw error;
+      }
+
       if (USE_MOCK_FALLBACK) {
         const product = MOCK_PRODUCTS.find(
           (p) =>
-            String(p.id) === String(id) ||
-            String(p.productCode).toLowerCase() === String(id).toLowerCase()
+            String(p.id) === cleanId ||
+            String(p.productCode).toLowerCase() === cleanId.toLowerCase()
         );
         if (product) {
           return { success: true, data: product, isMock: true };
@@ -88,7 +112,14 @@ export const productService = {
         notFoundErr.code = 'NOT_FOUND';
         throw notFoundErr;
       }
-      throw new Error(error?.response?.data?.message || 'Gagal memuat detail produk dari API Laravel.');
+
+      if (error?.response?.status === 404) {
+        const notFoundErr = new Error('Produk tidak ditemukan di katalog.');
+        notFoundErr.code = 'NOT_FOUND';
+        throw notFoundErr;
+      }
+
+      throw new Error(error?.response?.data?.message || error.message || 'Gagal memuat detail produk dari API Laravel.');
     }
   },
 

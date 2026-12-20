@@ -66,7 +66,7 @@ export default function ChatbotPage() {
                 intent: 'context_product',
                 sources: [`Katalog CV Wahana Karya: ${res.data.name}`],
                 recommendedProducts: [res.data],
-                isTemporaryResponse: true,
+                isTemporaryResponse: Boolean(res.isMock),
                 time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
               },
             ]);

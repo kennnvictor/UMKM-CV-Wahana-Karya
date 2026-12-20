@@ -1,7 +1,71 @@
+import { MOCK_PRODUCTS } from '../data/mockProducts.js';
+
 /**
  * Normalizers untuk menyamakan struktur JSON dari Backend Laravel
  * (mendukung snake_case standar Eloquent/API Resource Laravel V1 maupun camelCase)
  */
+
+const SPEC_LABEL_MAP = {
+  prosesor: 'Prosesor',
+  ram: 'RAM',
+  penyimpanan: 'Penyimpanan',
+  os: 'Sistem Operasi',
+  sistem_operasi: 'Sistem Operasi',
+  layar: 'Layar',
+  garansi: 'Garansi',
+  fitur: 'Fitur',
+  jenis: 'Jenis Perangkat',
+  grafis: 'Grafis / GPU',
+  software: 'Software',
+  ketahanan: 'Ketahanan',
+  warna: 'Warna',
+  engsel: 'Engsel',
+  konektivitas: 'Konektivitas',
+  dimensi_berat: 'Dimensi & Berat',
+  adf: 'Kapasitas ADF',
+  fax: 'Faks',
+  daya: 'Konsumsi Daya',
+  panel: 'Panel Kontrol',
+  tinta: 'Kapasitas Tinta',
+  kertas: 'Kapasitas Kertas',
+  pemindai: 'Pemindai / Scanner',
+  teknologi: 'Teknologi Cetak',
+  cetak_2_sisi: 'Cetak 2 Sisi (Duplex)',
+  cetak_mobile: 'Cetak Mobile',
+  resolusi_cetak: 'Resolusi Cetak',
+  kecepatan_cetak: 'Kecepatan Cetak',
+  resolusi_video: 'Resolusi Video',
+  bidang_pandang: 'Bidang Pandang',
+  pan_tilt: 'Pan & Tilt',
+  zoom: 'Zoom Optik',
+  fokus: 'Sistem Fokus',
+  audio: 'Audio & Mikrofon',
+  kapasitas: 'Kapasitas Ruangan',
+  aplikasi: 'Kompatibilitas Aplikasi',
+  os_didukung: 'OS Didukung',
+  isi_kemasan: 'Isi Kemasan',
+};
+
+function formatSpecLabel(rawKey) {
+  const key = String(rawKey || '').trim();
+  const mapped = SPEC_LABEL_MAP[key.toLowerCase()];
+  if (mapped) return mapped;
+  if (!key.includes('_')) return key;
+  return key
+    .split('_')
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
+}
+
+function normalizeSpecifications(rawSpecs) {
+  if (!rawSpecs || typeof rawSpecs !== 'object') return {};
+  return Object.entries(rawSpecs).reduce((acc, [key, value]) => {
+    if (value === null || value === undefined || value === '') return acc;
+    acc[formatSpecLabel(key)] = value;
+    return acc;
+  }, {});
+}
 
 export function formatRupiah(amount) {
   if (typeof amount === 'string' && amount.includes('Rp')) return amount;
@@ -118,27 +182,63 @@ export function normalizeProduct(raw) {
       .filter(Boolean);
   }
 
-  const stockStatus =
-    raw.stockStatus ||
-    raw.stock_status ||
-    (stockNum > 0 ? 'Tayang' : 'Tidak Tayang (Cek PIC)');
+  const productCode =
+    raw.productCode ||
+    raw.product_code ||
+    raw.sku ||
+    (Number.isInteger(Number(raw.id))
+      ? `WK-${String(raw.id).padStart(3, '0')}`
+      : `WK-${raw.id}`);
+
+  const fallbackMeta = MOCK_PRODUCTS.find(
+    (p) => String(p.productCode).toLowerCase() === String(productCode).toLowerCase()
+  );
 
   const availabilityStatus = raw.availabilityStatus || raw.availability_status || null;
   const listingStatus = raw.listingStatus || raw.listing_status || null;
+  const stockStatus =
+    raw.stockStatus ||
+    raw.stock_status ||
+    listingStatus ||
+    fallbackMeta?.stockStatus ||
+    (stockNum > 0 ? 'Tayang' : 'Tidak Tayang (Cek PIC)');
+
+  const normalizedSpecs = normalizeSpecifications(specs);
+  const finalSpecs =
+    Object.keys(normalizedSpecs).length > 0
+      ? normalizedSpecs
+      : fallbackMeta?.specifications || {};
+
+  const finalFeatures =
+    Array.isArray(features) && features.length > 0
+      ? features
+      : fallbackMeta?.features || [];
+
+  const finalTags =
+    Array.isArray(tags) && tags.length > 0 ? tags : fallbackMeta?.tags || [];
+
+  const fallbackDescription =
+    raw.description || raw.shortDesc || raw.short_desc || fallbackMeta?.description || '';
+  const fallbackShortDesc =
+    raw.shortDesc ||
+    raw.short_desc ||
+    raw.description?.slice(0, 120) ||
+    fallbackMeta?.shortDesc ||
+    '';
 
   return {
     id: raw.id,
-    productCode: raw.productCode || raw.product_code || raw.sku || `WK-${raw.id}`,
-    name: raw.name || 'Produk Tanpa Nama',
+    productCode,
+    name: raw.name || fallbackMeta?.name || 'Produk Tanpa Nama',
     category: categorySlug,
     categoryName,
-    brand: raw.brand || 'Resmi',
-    tipe: raw.tipe || categoryName,
-    model: raw.model || '',
-    sku: raw.sku || raw.product_code || `WK-${raw.id}`,
+    brand: raw.brand || fallbackMeta?.brand || 'Resmi',
+    tipe: raw.tipe || fallbackMeta?.tipe || categoryName,
+    model: raw.model || fallbackMeta?.model || '',
+    sku: raw.sku || raw.product_code || fallbackMeta?.sku || productCode,
     price: priceNum,
     priceFormatted: raw.priceFormatted || raw.price_formatted || formatRupiah(priceNum),
-    tax: raw.tax || 'PPN 12%',
+    tax: raw.tax || fallbackMeta?.tax || 'PPN 12%',
     stock: stockNum,
     stockStatus,
     availabilityStatus,
@@ -148,17 +248,18 @@ export function normalizeProduct(raw) {
       raw.statusType ||
       raw.status_type ||
       inferStatusType(stockStatus, stockNum, availabilityStatus, listingStatus),
-    statusNote: raw.statusNote || raw.status_note || null,
-    tkdnStatus: raw.tkdnStatus || raw.tkdn_status || null,
+    statusNote: raw.statusNote || raw.status_note || fallbackMeta?.statusNote || null,
+    tkdnStatus: raw.tkdnStatus || raw.tkdn_status || fallbackMeta?.tkdnStatus || null,
     image:
       raw.image ||
       raw.image_url ||
+      fallbackMeta?.image ||
       'https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&w=800&q=80',
-    shortDesc: raw.shortDesc || raw.short_desc || raw.description?.slice(0, 120) || '',
-    description: raw.description || raw.shortDesc || raw.short_desc || '',
-    specifications: specs,
-    features: Array.isArray(features) ? features : [],
-    tags: Array.isArray(tags) ? tags : [],
+    shortDesc: fallbackShortDesc,
+    description: fallbackDescription,
+    specifications: finalSpecs,
+    features: finalFeatures,
+    tags: finalTags,
   };
 }
 

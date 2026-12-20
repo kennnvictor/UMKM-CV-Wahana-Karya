@@ -1,9 +1,7 @@
 import React from 'react';
 import { MessageCircle } from 'lucide-react';
 import { formatRupiah } from '../../services/normalizers';
-
-const DEFAULT_PHONE = import.meta.env.VITE_WHATSAPP_PHONE || '6281234567890';
-const DEFAULT_PIC = import.meta.env.VITE_WHATSAPP_PIC_NAME || 'Pak Dwi (PIC CV Wahana Karya)';
+import { WHATSAPP_PHONE, WHATSAPP_PIC_NAME } from '../../services/whatsapp';
 
 export default function WhatsAppButton({
   product = null,
@@ -23,14 +21,14 @@ export default function WhatsAppButton({
       const totalEstimate = product.price ? formatRupiah(product.price * safeQty) : product.priceFormatted;
       message =
         safeQty > 1
-          ? `Halo ${DEFAULT_PIC}, saya tertarik mengajukan pengadaan *${safeQty} unit* produk *${product.name}* (${product.sku}) dengan estimasi harga satuan ${product.priceFormatted} (total estimasi ${totalEstimate}). Mohon informasi ketersediaan stok dan penerbitan Surat Penawaran Harga (SPH). Terima kasih.`
-          : `Halo ${DEFAULT_PIC}, saya tertarik untuk konsultasi dan pengadaan produk *${product.name}* (${product.sku}) dengan estimasi harga ${product.priceFormatted}. Mohon informasi ketersediaan stok resmi dan prosedur penawarannya. Terima kasih.`;
+          ? `Halo ${WHATSAPP_PIC_NAME}, saya tertarik mengajukan pengadaan *${safeQty} unit* produk *${product.name}* (${product.sku}) dengan estimasi harga satuan ${product.priceFormatted} (total estimasi ${totalEstimate}). Mohon informasi ketersediaan stok dan penerbitan Surat Penawaran Harga (SPH). Terima kasih.`
+          : `Halo ${WHATSAPP_PIC_NAME}, saya tertarik untuk konsultasi dan pengadaan produk *${product.name}* (${product.sku}) dengan estimasi harga ${product.priceFormatted}. Mohon informasi ketersediaan stok resmi dan prosedur penawarannya. Terima kasih.`;
     } else {
-      message = `Halo ${DEFAULT_PIC}, saya ingin berkonsultasi mengenai pengadaan barang komputer dan perlengkapan IT pada CV Wahana Karya.`;
+      message = `Halo ${WHATSAPP_PIC_NAME}, saya ingin berkonsultasi mengenai pengadaan barang komputer dan perlengkapan IT pada CV Wahana Karya.`;
     }
 
     const encoded = encodeURIComponent(message);
-    return `https://wa.me/${DEFAULT_PHONE}?text=${encoded}`;
+    return `https://wa.me/${WHATSAPP_PHONE}?text=${encoded}`;
   };
 
   const sizeClasses = {
