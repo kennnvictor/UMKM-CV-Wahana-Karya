@@ -1,10 +1,13 @@
 import React from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from '../components/common/Navbar';
 import Footer from '../components/common/Footer';
 import ChatWidget from '../components/chatbot/ChatWidget';
 
 export default function MainLayout() {
+  const { pathname } = useLocation();
+  const isChatbotPage = pathname.startsWith('/chatbot');
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
       {/* Navbar Konsisten di Semua Halaman */}
@@ -18,8 +21,8 @@ export default function MainLayout() {
       {/* Footer Konsisten */}
       <Footer />
 
-      {/* Floating AI Chatbot Widget RAG (Tersedia di Semua Halaman) */}
-      <ChatWidget />
+      {/* Floating AI Chatbot Widget RAG (Disembunyikan saat di halaman /chatbot agar tidak bertumpuk) */}
+      {!isChatbotPage && <ChatWidget />}
     </div>
   );
 }

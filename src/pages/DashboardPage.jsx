@@ -190,9 +190,14 @@ export default function DashboardPage() {
 
           <form onSubmit={handleStaffLogin} className="space-y-3.5">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Email Staf</label>
+              <label htmlFor="staff-email" className="block text-xs font-bold text-slate-700 mb-1">
+                Email Staf
+              </label>
               <input
+                id="staff-email"
+                name="email"
                 type="email"
+                autoComplete="username"
                 required
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
@@ -202,9 +207,14 @@ export default function DashboardPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Password</label>
+              <label htmlFor="staff-password" className="block text-xs font-bold text-slate-700 mb-1">
+                Password
+              </label>
               <input
+                id="staff-password"
+                name="password"
                 type="password"
+                autoComplete="current-password"
                 required
                 value={loginPassword}
                 onChange={(e) => setLoginPassword(e.target.value)}

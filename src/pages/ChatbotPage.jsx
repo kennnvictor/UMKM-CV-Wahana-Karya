@@ -28,7 +28,7 @@ const INITIAL_WELCOME_MSG = {
   intent: 'greeting',
   sources: ['Knowledge Base Resmi CV Wahana Karya'],
   recommendedProducts: [],
-  isTemporaryResponse: true,
+  isTemporaryResponse: false,
   time: '09:00',
 };
 
@@ -191,7 +191,9 @@ export default function ChatbotPage() {
           Asisten AI Konsultasi Pengadaan
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-3xl">
-          Konsultasikan spesifikasi teknis, sertifikasi TKDN, dan rekomendasi perangkat pengadaan IT secara interaktif dengan dukungan response sementara sebelum integrasi penuh AI API.
+          {backendStatus.connected
+            ? 'Konsultasikan spesifikasi teknis, status ketersediaan etalase, dan rekomendasi perangkat pengadaan IT secara langsung melalui layanan AI RAG Backend.'
+            : 'Konsultasikan spesifikasi teknis, sertifikasi TKDN, dan rekomendasi perangkat pengadaan IT secara interaktif dengan dukungan response sementara sebelum integrasi penuh AI API.'}
         </p>
       </div>
 
@@ -208,8 +210,12 @@ export default function ChatbotPage() {
             <div className="space-y-2 text-xs text-slate-600">
               <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50">
                 <span className="font-medium text-slate-700">Status Respon:</span>
-                <span className="text-amber-700 font-bold font-mono">
-                  {backendStatus.connected ? 'Live FastAPI/Flask' : 'Response Sementara'}
+                <span
+                  className={`font-bold font-mono ${
+                    backendStatus.connected ? 'text-emerald-700' : 'text-amber-700'
+                  }`}
+                >
+                  {backendStatus.connected ? 'Live FastAPI (RAG)' : 'Response Sementara'}
                 </span>
               </div>
               <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50">

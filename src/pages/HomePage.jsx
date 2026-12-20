@@ -23,6 +23,7 @@ export default function HomePage() {
 
   const [products, setProducts] = useState([]);
   const [categoryCounts, setCategoryCounts] = useState(null);
+  const [availableBrands, setAvailableBrands] = useState(['Lenovo', 'ASUS', 'Epson', 'Logitech', 'Sony']);
   const [categories, setCategories] = useState([
     { id: 'all', name: 'Semua Kategori' },
   ]);
@@ -97,6 +98,12 @@ export default function HomePage() {
             { all: allList.length }
           );
           setCategoryCounts(countsMap);
+          const dynamicBrands = Array.from(
+            new Set(allList.map((item) => item.brand).filter(Boolean))
+          );
+          if (dynamicBrands.length > 0) {
+            setAvailableBrands(dynamicBrands);
+          }
           setCategories(catRes.data || [{ id: 'all', name: 'Semua Kategori' }]);
           setProducts(allList);
           setIsMockData(Boolean(prodRes.isMock));
@@ -161,7 +168,7 @@ export default function HomePage() {
     }
   };
 
-  const brandPartners = ['Lenovo', 'ASUS', 'Epson', 'Logitech', 'Sony'];
+  const brandPartners = availableBrands;
 
   const showLoading = loading || qaViewMode === 'loading';
   const showError = !showLoading && (qaViewMode === 'error' || Boolean(error));
@@ -206,7 +213,9 @@ export default function HomePage() {
             {/* Quick Metrics & Pillars */}
             <div className="pt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-slate-300">
               <div className="p-3 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm">
-                <span className="block font-black text-lg text-emerald-400">11 Produk</span>
+                <span className="block font-black text-lg text-emerald-400">
+                  {categoryCounts?.all ?? 11} Produk
+                </span>
                 <span className="text-slate-400 text-[11px]">Katalog Master V8</span>
               </div>
               <div className="p-3 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm">

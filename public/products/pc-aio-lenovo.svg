@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="175" y1="70" x2="625" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="55%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="stand" x1="360" y1="335" x2="440" y2="425" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="620" cy="140" r="170" fill="#0ea5e9" fill-opacity="0.14"/>
+  <ellipse cx="400" cy="432" rx="190" ry="16" fill="#020617" fill-opacity="0.65"/>
+  <!-- Stand & Base -->
+  <path d="M372 345 H428 L442 422 H358 Z" fill="url(#stand)"/>
+  <ellipse cx="400" cy="424" rx="108" ry="11" fill="#cbd5e1"/>
+  <!-- Monitor Bezel (AIO) -->
+  <rect x="165" y="64" width="470" height="284" rx="16" fill="#020617" stroke="#475569" stroke-width="4"/>
+  <rect x="179" y="78" width="442" height="236" rx="6" fill="url(#panel)"/>
+  <rect x="179" y="314" width="442" height="22" rx="2" fill="#e2e8f0"/>
+  <!-- Speaker bar detail -->
+  <rect x="335" y="321" width="130" height="8" rx="4" fill="#94a3b8"/>
+  <!-- Top Webcam -->
+  <rect x="385" y="56" width="30" height="10" rx="4" fill="#334155"/>
+  <circle cx="400" cy="61" r="2.5" fill="#38bdf8"/>
+  <!-- Reflection -->
+  <path d="M179 260 L440 78 L621 78 L621 314 L179 314 Z" fill="#ffffff" fill-opacity="0.06"/>
+  <rect x="34" y="34" width="188" height="32" rx="16" fill="#0f172a" fill-opacity="0.8" stroke="#334155"/>
+  <text x="54" y="55" fill="#e2e8f0" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700">LENOVO ALL-IN-ONE</text>
+</svg>

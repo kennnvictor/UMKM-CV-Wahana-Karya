@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090d16"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <radialGradient id="lensGlass" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="60%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="580" cy="140" r="180" fill="#2563eb" fill-opacity="0.16"/>
+  <ellipse cx="400" cy="408" rx="260" ry="18" fill="#020617" fill-opacity="0.7"/>
+  <!-- Left: Logitech PTZ Camera -->
+  <rect x="200" y="362" width="120" height="18" rx="6" fill="#334155"/>
+  <rect x="246" y="295" width="28" height="70" fill="#1e293b"/>
+  <!-- Camera Dome -->
+  <rect x="195" y="135" width="130" height="164" rx="44" fill="#0f172a" stroke="#475569" stroke-width="3"/>
+  <circle cx="260" cy="202" r="48" fill="#020617" stroke="#64748b" stroke-width="3"/>
+  <circle cx="260" cy="202" r="30" fill="url(#lensGlass)"/>
+  <circle cx="270" cy="192" r="8" fill="#ffffff" fill-opacity="0.4"/>
+  <!-- Right: Speakerphone & Mic Hub -->
+  <ellipse cx="495" cy="340" rx="125" ry="44" fill="#1e293b" stroke="#475569" stroke-width="3"/>
+  <ellipse cx="495" cy="332" rx="115" ry="34" fill="#0f172a"/>
+  <ellipse cx="495" cy="332" rx="70" ry="19" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>
+  <circle cx="495" cy="332" r="6" fill="#10b981"/>
+  <!-- Remote Control -->
+  <rect x="635" y="280" width="44" height="96" rx="12" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+  <circle cx="657" cy="306" r="10" fill="#334155"/>
+  <rect x="34" y="34" width="232" height="32" rx="16" fill="#0f172a" fill-opacity="0.8" stroke="#334155"/>
+  <text x="54" y="55" fill="#e2e8f0" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700">LOGITECH VIDEO CONF</text>
+</svg>

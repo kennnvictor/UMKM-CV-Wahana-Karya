@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#172554"/>
+    </linearGradient>
+    <linearGradient id="body" x1="210" y1="150" x2="590" y2="395" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="620" cy="130" r="170" fill="#10b981" fill-opacity="0.12"/>
+  <ellipse cx="400" cy="415" rx="225" ry="18" fill="#020617" fill-opacity="0.65"/>
+  <!-- ADF Paper Top Tray -->
+  <path d="M265 92 L505 92 L525 148 L245 148 Z" fill="#475569" stroke="#64748b" stroke-width="2"/>
+  <rect x="295" y="102" width="180" height="44" rx="4" fill="#f8fafc"/>
+  <!-- Main Printer Body -->
+  <rect x="210" y="148" width="380" height="248" rx="18" fill="url(#body)" stroke="#475569" stroke-width="3"/>
+  <!-- Scanner Lid -->
+  <rect x="214" y="148" width="372" height="36" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+  <!-- Control Panel with Color LCD -->
+  <rect x="255" y="196" width="215" height="42" rx="8" fill="#020617" stroke="#475569"/>
+  <rect x="272" y="206" width="54" height="22" rx="4" fill="#0ea5e9"/>
+  <circle cx="352" cy="217" r="5" fill="#94a3b8"/>
+  <circle cx="374" cy="217" r="5" fill="#94a3b8"/>
+  <circle cx="442" cy="217" r="7" fill="#10b981"/>
+  <!-- Paper Output & Cassette -->
+  <rect x="250" y="256" width="230" height="42" rx="6" fill="#020617"/>
+  <rect x="275" y="264" width="180" height="18" rx="2" fill="#e2e8f0"/>
+  <rect x="242" y="316" width="246" height="62" rx="8" fill="#1e293b" stroke="#334155"/>
+  <!-- EcoTank Ink Windows (C M Y K) -->
+  <rect x="508" y="220" width="66" height="145" rx="10" fill="#020617" stroke="#475569"/>
+  <rect x="518" y="242" width="10" height="96" rx="3" fill="#0f172a"/>
+  <rect x="531" y="242" width="10" height="96" rx="3" fill="#06b6d4"/>
+  <rect x="544" y="242" width="10" height="96" rx="3" fill="#ec4899"/>
+  <rect x="557" y="242" width="10" height="96" rx="3" fill="#eab308"/>
+  <rect x="34" y="34" width="210" height="32" rx="16" fill="#0f172a" fill-opacity="0.8" stroke="#334155"/>
+  <text x="54" y="55" fill="#e2e8f0" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700">EPSON ECOTANK ADF</text>
+</svg>

@@ -254,7 +254,7 @@ export function normalizeProduct(raw) {
       raw.image ||
       raw.image_url ||
       fallbackMeta?.image ||
-      'https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&w=800&q=80',
+      '/products/laptop-lenovo.svg',
     shortDesc: fallbackShortDesc,
     description: fallbackDescription,
     specifications: finalSpecs,

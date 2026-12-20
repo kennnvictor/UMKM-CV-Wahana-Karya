@@ -39,7 +39,7 @@ export const MOCK_PRODUCTS = [
     statusType: 'unlisted',
     statusNote: 'Masih tercantum di etalase sehingga dapat disediakan sesuai permintaan melalui PIC.',
     tkdnStatus: null,
-    image: 'https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&w=800&q=80',
+    image: '/products/laptop-lenovo.svg',
     shortDesc: 'Laptop Lenovo IdeaPad Slim 5 bertenaga Intel Core i7-13620H, RAM 16GB, SSD 512GB, Windows 11 + Office.',
     description:
       'LENOVO Ideapad Slim 5 dengan prosesor Intel Core i7-13620H (10 core: 6P+4E, 16 thread, hingga 4,9 GHz), memori 16GB, penyimpanan 512GB, Windows 11, Office, dan fitur Touchscreen. Harga katalog sudah termasuk PPN 12%. Ketersediaan & detail konfigurasi dapat dikonfirmasi langsung ke Pak Dwi (PIC).',
@@ -79,7 +79,7 @@ export const MOCK_PRODUCTS = [
     statusType: 'unlisted',
     statusNote: 'Masih dapat disediakan sesuai permintaan pembeli dengan konfirmasi ke PIC.',
     tkdnStatus: null,
-    image: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=800&q=80',
+    image: '/products/laptop-lenovo.svg',
     shortDesc: 'Laptop Lenovo IdeaPad Slim 5i dengan prosesor Intel Core i7-13620H untuk kebutuhan produktivitas kantor.',
     description:
       'Lenovo IdeaPad Slim 5i ditenagai prosesor Intel Core i7-13620H (10 core, 16 thread, P-core hingga 4,9 GHz). Spesifikasi RAM, penyimpanan, dan sistem operasi varian ini dikonfirmasi bersama Pak Dwi (PIC CV Wahana Karya) sebelum penerbitan SPH.',
@@ -115,7 +115,7 @@ export const MOCK_PRODUCTS = [
     statusType: 'active',
     statusNote: 'Produk aktif tayang dan siap dipesan.',
     tkdnStatus: null,
-    image: 'https://images.unsplash.com/photo-1587825140708-dfaf72ae4b04?auto=format&fit=crop&w=800&q=80',
+    image: '/products/video-conference-logitech.svg',
     shortDesc: 'Sistem konferensi video Logitech GROUP (kamera PTZ Full HD 1080p, speakerphone, hub, & remote) untuk ruang rapat.',
     description:
       'Video Conference Camera Logitech GROUP (Part 960-001054) untuk ruang rapat berkapasitas 14–20 orang. Dilengkapi kamera PTZ Full HD 1080p dengan 10x lossless HD zoom, speakerphone full-duplex 4 mikrofon omni-directional, koneksi USB plug-and-play, serta garansi hardware 2 tahun.',
@@ -156,7 +156,7 @@ export const MOCK_PRODUCTS = [
     statusType: 'unlisted',
     statusNote: 'Masih dapat disediakan sesuai permintaan pembeli melalui PIC.',
     tkdnStatus: null,
-    image: 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=800&q=80',
+    image: '/products/pc-aio-lenovo.svg',
     shortDesc: 'PC All-in-One Lenovo Intel Core i5-12450H, RAM 8GB, SSD 512GB, layar 23.8 inci, dan drive DVD.',
     description:
       'LENOVO PC AIO dengan prosesor Intel Core i5-12450H, RAM 8GB, penyimpanan 512GB SSD, layar 23.8 inci, dan drive DVD. Praktis untuk meja administrasi dan front office tanpa banyak kabel.',
@@ -196,7 +196,7 @@ export const MOCK_PRODUCTS = [
     statusType: 'discontinued',
     statusNote: 'Sudah tidak diproduksi lagi (info Pak Dwi). Hubungi PIC untuk rekomendasi tipe pengganti.',
     tkdnStatus: null,
-    image: 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?auto=format&fit=crop&w=800&q=80',
+    image: '/products/laptop-asus.svg',
     shortDesc: 'ASUS Gaming K16 seri K3605VC-I735B6T-HM. Status produksi sudah dihentikan; tersedia opsi unit pengganti via PIC.',
     description:
       'ASUS Gaming K16 (K3605) - K3605VC-I735B6T-HM tercatat dalam Product Master V8 dengan status sudah tidak diproduksi lagi dan stok 0. Untuk kebutuhan laptop performa grafis/komputasi tinggi, silakan konsultasikan alternatif setara ke Pak Dwi (PIC).',
@@ -232,7 +232,7 @@ export const MOCK_PRODUCTS = [
     statusType: 'unlisted',
     statusNote: 'Masih dapat disediakan sesuai permintaan pembeli; konfirmasi prosesor & varian ke PIC.',
     tkdnStatus: null,
-    image: 'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=800&q=80',
+    image: '/products/pc-aio-lenovo.svg',
     shortDesc: 'PC All-in-One Lenovo IdeaCentre AIO 3 24IAP7 dengan grafis NVIDIA GeForce MX550 4GB, RAM 8GB, SSD 512GB.',
     description:
       'LENOVO IdeaCentre AIO 3 24IAP7 hadir dengan layar 23,8" FHD IPS, RAM 8GB DDR4-3200, SSD 512GB M.2 PCIe NVMe, grafis NVIDIA GeForce MX550 4GB GDDR6, speaker stereo HARMAN, dan keamanan TPM 2.0.',
@@ -273,7 +273,7 @@ export const MOCK_PRODUCTS = [
     statusType: 'unlisted',
     statusNote: 'Masih tercantum di etalase dan dapat disediakan sesuai permintaan pembeli via PIC.',
     tkdnStatus: null,
-    image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80',
+    image: '/products/laptop-asus.svg',
     shortDesc: 'ASUS Vivobook 14 A1404VA Intel Core i5-1335U, 8GB RAM, 512GB SSD, layar 14" FHD VIPS, Win11 + Office.',
     description:
       'ASUS VIVOBOOK 14 A1404VA dengan prosesor Intel Core i5-1335U (10 core, hingga 4,6 GHz, dikonfirmasi Pak Dwi), RAM 8GB, SSD 512GB, layar 14,0" FHD VIPS, Windows 11 Home, dan Microsoft Office Home. Bodi ringkas ketebalan 17,9 mm dengan ketahanan standar US MIL-STD 810H.',
@@ -314,7 +314,7 @@ export const MOCK_PRODUCTS = [
     statusType: 'rejected',
     statusNote: 'Status kurasi ditolak & stok 0. Hubungi PIC jika memerlukan pengadaan lensa/kamera alternatif.',
     tkdnStatus: null,
-    image: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80',
+    image: '/products/camera-lens-sony.svg',
     shortDesc: 'Lensa kamera wide Sony FE mount 16-35mm bukaan konstan f/2.8 untuk dokumentasi profesional.',
     description:
       'Lensa Kamera Wide Sony FE 16-35mm f/2.8. Pada Product Master V8 unit ini berstatus Tidak Tayang (Kurasi Ditolak) dengan stok 0. Untuk kebutuhan lensa kamera/peralatan dokumentasi, silakan hubungi Pak Dwi (PIC) guna pengecekan unit tersedia.',
@@ -352,7 +352,7 @@ export const MOCK_PRODUCTS = [
     statusType: 'unlisted',
     statusNote: 'Stok 1 unit tercatat & dapat disediakan sesuai permintaan pembeli via PIC.',
     tkdnStatus: null,
-    image: 'https://images.unsplash.com/photo-1547082299-de196ea013d6?auto=format&fit=crop&w=800&q=80',
+    image: '/products/pc-aio-lenovo.svg',
     shortDesc: 'PC All-in-One Lenovo AIO A100 ekonomis dengan Intel Core i3-N305, RAM 8GB, SSD 512GB, dan Windows 11.',
     description:
       'PC Lenovo AIO A100 bertenaga Intel Core i3 N305, memori 8GB, penyimpanan SSD 512GB, dan sistem operasi Windows 11. Solusi PC All-in-One hemat biaya untuk kebutuhan administrasi kantor.',
@@ -392,7 +392,7 @@ export const MOCK_PRODUCTS = [
     statusType: 'active',
     statusNote: 'Produk aktif tayang dan tersedia (stok 3 unit).',
     tkdnStatus: null,
-    image: 'https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?auto=format&fit=crop&w=800&q=80',
+    image: '/products/printer-epson.svg',
     shortDesc: 'Printer Epson EcoTank L6290 Print, Scan, Copy, Fax + ADF, cetak 2 sisi otomatis (Duplex), Wi-Fi & Ethernet.',
     description:
       'Printer EPSON EcoTank L6290 multifungsi (Print, Scan, Copy, Fax) dengan Auto Document Feeder (ADF) 30 lembar dan cetak dupleks otomatis. Mendukung Ethernet, Wi-Fi Direct, serta layar sentuh LCD warna 2,4". Kapasitas cetak hingga 7.500 halaman hitam dan 6.000 halaman warna.',
@@ -433,7 +433,7 @@ export const MOCK_PRODUCTS = [
     statusType: 'active',
     statusNote: 'Produk aktif tayang dan tersedia (stok 3 unit).',
     tkdnStatus: null,
-    image: 'https://images.unsplash.com/photo-1589829085413-56de8ae18c73?auto=format&fit=crop&w=800&q=80',
+    image: '/products/printer-epson.svg',
     shortDesc: 'Printer Epson EcoTank L5290 All-in-One (Print, Scan, Copy, Fax + ADF) dengan Wi-Fi Direct & Ethernet.',
     description:
       'Printer Epson EcoTank L5290 mendukung Print, Scan, Copy, Fax, dan Auto Document Feeder (ADF) 30 lembar A4. Dilengkapi resolusi cetak hingga 5760 x 1440 dpi, konektivitas Ethernet & Wi-Fi Direct, serta tangki tinta hemat hingga 4.500 halaman hitam / 7.500 halaman warna.',

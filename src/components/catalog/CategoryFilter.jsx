@@ -12,9 +12,9 @@ export default function CategoryFilter({
   return (
     <div className="space-y-4">
       {/* Category Pills & Sort Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-200">
-        {/* Categories Horizontal Scroll */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-slate-200">
+        {/* Categories Wrap Bar */}
+        <div className="flex flex-wrap items-center gap-2">
           <span className="hidden lg:flex items-center gap-1.5 text-xs font-semibold text-slate-500 mr-1 uppercase tracking-wider shrink-0">
             <Filter className="w-3.5 h-3.5" /> Kategori:
           </span>

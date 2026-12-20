@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="200" y1="100" x2="600" y2="330" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="50%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="chassis" x1="150" y1="350" x2="650" y2="410" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#94a3b8"/>
+      <stop offset="50%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="660" cy="110" r="180" fill="#2563eb" fill-opacity="0.14"/>
+  <circle cx="150" cy="400" r="160" fill="#38bdf8" fill-opacity="0.1"/>
+  <ellipse cx="400" cy="408" rx="250" ry="18" fill="#020617" fill-opacity="0.65"/>
+  <!-- Laptop Lid & Bezel -->
+  <rect x="200" y="92" width="400" height="252" rx="16" fill="#020617" stroke="#475569" stroke-width="4"/>
+  <rect x="214" y="106" width="372" height="222" rx="6" fill="url(#screen)"/>
+  <!-- Display UI Reflection -->
+  <path d="M214 250 L430 106 L586 106 L586 328 L214 328 Z" fill="#ffffff" fill-opacity="0.06"/>
+  <circle cx="400" cy="99" r="3" fill="#64748b"/>
+  <!-- Hinge -->
+  <rect x="315" y="341" width="170" height="8" rx="3" fill="#334155"/>
+  <!-- Base Keyboard Deck -->
+  <path d="M180 349 H620 L666 392 C670 396 667 402 660 402 H140 C133 402 130 396 134 392 Z" fill="url(#chassis)"/>
+  <path d="M215 357 H585 L605 376 H195 Z" fill="#1e293b"/>
+  <rect x="348" y="381" width="104" height="16" rx="4" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1"/>
+  <!-- Studio Label -->
+  <rect x="34" y="34" width="166" height="32" rx="16" fill="#0f172a" fill-opacity="0.8" stroke="#334155"/>
+  <text x="54" y="55" fill="#e2e8f0" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700">LENOVO IDEAPAD</text>
+</svg>
