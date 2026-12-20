@@ -1,209 +1,114 @@
-# Catalog IQ - CV. Wahana Karya 🚀
-> **Platform Katalog Cerdas dan Responsif untuk Mempermudah Akses Informasi serta Konsultasi Pengadaan Barang pada CV Wahana Karya.**
-> 
-> *Program Capstone Asah 2026 led by Dicoding supported by GoTo*  
-> **ID Tim Capstone:** `A26-CS258`  
-> **UMKM:** CV. Wahana Karya (KBLI 47411 - Perdagangan Eceran Komputer dan Perlengkapannya)  
-> **Penanggung Jawab Frontend:** Victor Kenji Santoso (`fs239b6y1753`)  
-> **Penanggung Jawab Backend:** Muhammad Arrafi Rakka (`fs006b6y1921`)  
->
-> 📖 **Tautan Langsung Panduan Penggunaan Produk:** [Panduan Penggunaan Aplikasi (User Guideline)](#panduan-penggunaan-aplikasi) | [USER_GUIDE.md](./USER_GUIDE.md)
+﻿# Catalog IQ — CV Wahana Karya
 
----
+Catalog IQ adalah katalog pengadaan digital untuk membantu pelanggan menemukan produk komputer dan perlengkapannya, memahami informasi katalog, berkonsultasi dengan chatbot AI, dan menghubungi PIC CV Wahana Karya. Staf yang berwenang dapat menggunakan dashboard analitik.
 
-## 📋 Ringkasan Checklist Tugas Kenji (Frontend)
+Proyek capstone ASAH 2026, tim A26-CS258, business partner CV Wahana Karya.
 
-Seluruh checklist tugas Kenji (Tahap 1 & Tahap 2) telah selesai diimplementasikan secara komprehensif:
+## Fitur
 
-### Tahap 1 — Setup & Fondasi
-- [x] **Setup project React + Vite dan repository GitHub**
-- [x] **Setup struktur folder, routing, dan styling frontend (Tailwind CSS v4 + Lucide Icons)**
-- [x] **Buat layout utama website, navbar responsif, dan footer resmi UMKM**
-- [x] **Buat rancangan halaman katalog, detail produk, chatbot AI (RAG), dan dashboard analitik**
-- [x] **Buat komponen dasar seperti product card, search bar debounced, category filter, badge, dan modal chat**
-- [x] **Siapkan API client (Axios) serta konfigurasi URL Backend Laravel dengan intelligent fallback**
+- **Katalog digital responsif:** cari, filter kategori, urutkan, dan buka detail produk publik.
+- **Konsultasi pengadaan:** chatbot AI berbasis intent classification dan RAG melalui Laravel; tombol WhatsApp PIC memakai nomor resmi `6282177715665`.
+- **Dashboard staf:** login Sanctum dan API analytics terproteksi untuk katalog, pencarian, serta data transaksi actual/simulated. API dan login production sudah diuji; final acceptance testing dashboard frontend masih diperlukan.
 
-### Tahap 2 — Integrasi API, Grafik, & UI States
-- [x] **Bangun halaman katalog responsif** (`HomePage` + grid 1-4 kolom + brand showcase)
-- [x] **Integrasikan daftar dan detail produk dengan API Laravel** (`productService` + normalizer `snake_case`/`camelCase`)
-- [x] **Implementasi search bar dan filter kategori** (`SearchBar`, `CategoryFilter`, pengurutan, & pencatatan Search Logs)
-- [x] **Implementasi halaman atau komponen detail produk** (`ProductDetailPage` lembar KAK + `ProductQuickViewModal` + kalkulator unit)
-- [x] **Tambahkan tombol WhatsApp PIC pada alur katalog** (`WhatsAppButton` dengan pre-filled jumlah unit & estimasi harga ke Pak Dwi)
-- [x] **Bangun tampilan chatbot menggunakan response sementara** (`ChatbotPage` & `ChatWidget` dengan simulasi RAG, Guardrails, & kartu rekomendasi)
-- [x] **Bangun dashboard awal dengan grafik dan kartu statistik dari API** (`WeeklyTrendsChart` + `CategoryDonutChart` + kartu metrik + tabel Aktual vs Simulasi)
-- [x] **Tambahkan loading state, empty state, dan error state** (`StateFeedback.jsx` + QA State Preview Switcher pada topbar Navbar)
+## Arsitektur
 
----
-
-## 💻 Tech Stack Frontend
-
-- **Library & Framework:** [React 19](https://react.dev/) + [Vite](https://vite.dev/)
-- **Styling:** [Tailwind CSS v4](https://tailwindcss.com/)
-- **Routing:** [React Router DOM v7](https://reactrouter.com/)
-- **HTTP Client:** [Axios](https://axios-http.com/)
-- **Icons:** [Lucide React](https://lucide.dev/)
-- **Typography:** Font *Inter* (Sesuai panduan format Capstone Dicoding)
-
----
-
-## 🗂️ Struktur Folder Proyek
-
-```text
-CAPSTONE PROJECT/
-├── public/                 # Static public assets
-├── src/
-│   ├── assets/             # Gambar & ikon statis
-│   ├── components/
-│   │   ├── catalog/        # ProductCard, ProductQuickViewModal, SearchBar, CategoryFilter
-│   │   ├── chatbot/        # Floating ChatWidget, Prompts
-│   │   ├── common/         # Navbar, Footer, Badge, WhatsAppButton, StateFeedback
-│   │   └── dashboard/      # DashboardCharts (WeeklyTrendsChart & CategoryDonutChart)
-│   ├── context/
-│   │   └── AppStateContext.jsx  # Status API Laravel, QA UI States, & local search logs
-│   ├── data/
-│   │   ├── mockProducts.js    # Data katalog perangkat IT CV Wahana Karya
-│   │   ├── mockDashboard.js   # Statistik, grafik mingguan, 2 Riwayat Aktual + Simulasi
-│   │   └── mockSearchLogs.js  # Riwayat pencarian query klien
-│   ├── layouts/
-│   │   └── MainLayout.jsx     # Master layout (Navbar + Outlet + Footer + Floating Chat)
-│   ├── pages/
-│   │   ├── HomePage.jsx          # Katalog utama, hero banner, search, filter & quick view
-│   │   ├── ProductDetailPage.jsx # Spesifikasi KAK lengkap, kalkulator unit & WhatsApp CTA
-│   │   ├── ChatbotPage.jsx       # Konsultasi AI RAG (Mode Response Sementara & Live API)
-│   │   ├── DashboardPage.jsx     # Dashboard Analitik (Grafik, Kartu Statistik, & Logs)
-│   │   └── NotFoundPage.jsx      # Error 404 handler
-│   ├── services/
-│   │   ├── api.js                # Axios client & health check Laravel
-│   │   ├── normalizers.js        # Normalisasi payload JSON Laravel (snake_case/camelCase)
-│   │   ├── productService.js     # Layanan katalog & detail produk API Laravel
-│   │   ├── chatService.js        # Integrasi AI RAG + response sementara lokal
-│   │   ├── analyticsService.js   # Metrik, grafik mingguan, & perbandingan pesanan
-│   │   └── searchLogService.js   # Pencatatan search query pengguna
-│   ├── App.jsx             # Konfigurasi routing
-│   ├── main.jsx            # Entry point React
-│   └── index.css           # Styling dasar & Tailwind CSS
-├── .env                    # Variabel environment URL Backend
-├── .env.example
-├── LARAVEL_API_SPEC.md     # Spesifikasi kontrak API untuk rekan Backend (Arrafi)
-├── package.json
-└── vite.config.js
+```mermaid
+flowchart LR
+    Browser[React + Vite<br/>Vercel] -->|HTTPS JSON /api/v1| Laravel[Laravel 12 API<br/>Railway]
+    Laravel -->|Eloquent| MySQL[(MySQL<br/>Railway)]
+    Laravel -->|POST /chat<br/>X-API-Key server-side| FastAPI[FastAPI + Intent + RAG<br/>Railway]
+    FastAPI --> Gemini[Gemini API]
 ```
 
----
+Frontend tidak mengakses FastAPI secara langsung. Laravel menjadi API utama untuk katalog, auth, analytics, dan adapter chatbot.
 
-## ✨ Fitur-Fitur Utama Frontend
+## Deployment production
 
-### 1. Katalog Produk Digital Responsif
-- Menampilkan seluruh **11 produk Product Master V8** CV Wahana Karya dengan mempertahankan status masing-masing (`Tayang`, `Tidak Tayang (Turun Tayang)` yang tetap bisa dipesan by request PIC, `Tidak Tayang (Sudah Tidak Diproduksi)`, dan `Tidak Tayang (Kurasi Ditolak)`):
-  - **Laptop & Notebook (`laptop`, 4 produk):** `WK-001`, `WK-002` (Lenovo IdeaPad), `WK-005`, `WK-007` (ASUS).
-  - **PC Desktop & AIO (`desktop`, 3 produk):** `WK-004`, `WK-006`, `WK-009` (Lenovo PC AIO).
-  - **Printer & Scanner (`printer`, 2 produk):** `WK-010`, `WK-011` (Epson EcoTank L6290 & L5290).
-  - **Aksesoris & Periferal (`accessories`, 2 produk):** `WK-003` (Video Conference Camera Logitech) & `WK-008` (Lensa Kamera Wide Sony FE 16-35mm).
-  - **Jaringan & Networking (`networking`, 0 produk)** dan **Server & Storage (`server`, 0 produk)** tetap ditampilkan di filter katalog dengan penanda jumlah `(0)` serta opsi **Ajukan Indent ke Pak Dwi** via WhatsApp.
-- Pencarian selaras aturan DS (*Aturan_Pencocokan*): mencocokkan kata kunci (AND) pada `nama_produk + merek + tipe + model` termasuk sinonim (`notebook = laptop`, `komputer/desktop = pc/aio`, `kamera = camera`), serta otomatis mencatat `results_count` ke *Search Logs*.
-- Penanda pajak **PPN 12%**, stok unit, dan tombol pratinjau/detail lengkap.
+- Frontend: [https://umkm-cv-wahana-karya.vercel.app](https://umkm-cv-wahana-karya.vercel.app)
+- Laravel API: [https://umkm-cv-wahana-karya-production-a0abc861.up.railway.app](https://umkm-cv-wahana-karya-production-a0abc861.up.railway.app)
+- Integrasi frontend–Laravel dan CORS telah diverifikasi berdasarkan laporan tim. Login dan analytics API production telah diuji langsung.
+- Database dilaporkan berisi 11 produk tersimpan (8 publik), 2 pesanan aktual, 40 pesanan simulasi, dan 50 search log simulasi.
+- Dashboard frontend belum dinyatakan lulus final acceptance testing.
 
-### 2. Integrasi Tombol WhatsApp PIC Resmi (Pak Dwi)
-- Sesuai Use Case CV Wahana Karya, tombol WhatsApp terintegrasi pada navbar, footer, kartu produk, dan halaman detail.
-- Otomatis membuat teks pra-isi (*pre-filled message*) yang menyertakan nama produk, SKU, dan estimasi harga untuk mempercepat proses penerbitan Surat Penawaran Harga (SPH).
+## Struktur repository
 
-### 3. AI Chatbot Konsultasi Pengadaan (RAG & Intent Classification)
-- Hadir dalam 2 mode: **Floating Widget** di pojok kanan bawah pada seluruh halaman, dan **Halaman Interaktif Dedicated** (`/chatbot`).
-- Mendukung sitasi sumber *Knowledge Base*, klasifikasi *Intent*, dan pembatasan konteks (*Guardrails*) khusus pengadaan IT UMKM.
-- Otomatis mendeteksi konteks produk jika pengguna membuka chatbot dari halaman detail barang.
-- **Dokumentasi Teknis Model AI, Evaluasi 12 Intent, & Unduh Model:** 👉 **[Lihat `README_Gen_AI.md`](./README_Gen_AI.md)**
+```text
+.
+├── src/                         # React/Vite frontend
+├── public/                      # Asset frontend
+├── backend/                     # Laravel API, database, tests, tools
+├── docs/                        # API, deployment, data, user guide
+├── main.py, rag_engine.py       # FastAPI/RAG service
+├── requirements.txt             # Dependency FastAPI
+├── Dockerfile                   # Docker service GenAI di root
+├── product_master_v8.xlsx       # Workbook yang dipakai/dependen oleh service GenAI
+├── README_Gen_AI.md             # Dokumentasi teknis GenAI
+├── LARAVEL_API_SPEC.md          # Spesifikasi frontend historis
+├── package.json                 # React/Vite
+└── README.md
+```
 
-### 4. Dashboard Analitik UMKM (Pemenuhan Main Quest Capstone)
-- Ringkasan metrik: Total Produk Aktif, Kategori, Konsultasi SPH, dan Total Search Logs.
-- **Pelabelan Data Simulasi Wajib:** Membedakan secara tegas dan transparan antara **2 Riwayat Transaksi Aktual** CV Wahana Karya dengan **Data Pesanan Simulasi (Sintetis)** menggunakan badge khusus.
-- Visualisasi persentase distribusi kategori produk dan tren kata kunci pencarian klien.
-- Tabel riwayat *Search Logs* untuk mengetahui kebutuhan perangkat yang paling banyak dicari calon klien.
+Laravel deployment memakai `backend/` sebagai root service Railway. Vercel memakai root repository untuk React. Root Dockerfile adalah milik FastAPI. Dataset import privat ditempatkan di `backend/storage/app/private/`; jangan memindahkannya ke `public/` atau memasukkannya ke source archive. Workbook root Product Master dipertahankan karena dependensinya terhadap FastAPI perlu diperiksa sebelum perubahan.
 
----
+## Prasyarat
 
-## 🔌 Mode Koneksi Backend Laravel
+- Node.js dan npm sesuai lockfile.
+- PHP 8.3+ dan Composer.
+- MySQL 8 untuk integrasi lokal penuh; test suite backend menggunakan database terisolasi.
+- FastAPI URL/key untuk pengujian chatbot langsung. Secret tidak diperlukan oleh browser.
 
-Frontend ini dilengkapi dengan **Smart Fallback Mechanism**:
-1. **Jika Backend Laravel Aktif (`http://localhost:8000/api`):** Frontend otomatis menggunakan data riil dari database MySQL melalui API Laravel.
-2. **Jika Backend Belum Dijalankan (Pengembangan Mandiri Frontend):** Frontend secara otomatis menggunakan data mock cerdas sehingga UI dapat di-demo, diuji coba, dan dinilai tanpa mengalami error `Network Failure` atau layar putih. Status koneksi ditampilkan pada topbar Navbar.
+## Quick start lokal
 
----
+### Backend Laravel
 
-## 🚀 Panduan Menjalankan
+```powershell
+cd backend
+composer install
+Copy-Item .env.example .env
+php artisan key:generate
+```
 
-### Prasyarat
-- Node.js (v18 atau lebih baru)
-- npm / pnpm / yarn
+Atur `.env` lokal untuk database development, CORS, timezone, dan FastAPI sesuai [panduan backend](backend/README.md). Untuk database lokal yang memang disiapkan bagi aplikasi:
 
-### Langkah Instalasi
-```bash
-# 1. Masuk ke direktori proyek
-cd "d:\Dicoding\CAPSTONE PROJECT"
+```powershell
+php artisan migrate
+php artisan db:seed --class=CatalogCategorySeeder
+php artisan serve --host=127.0.0.1 --port=8000
+```
 
-# 2. Pastikan file .env tersedia (sudah dibuat secara otomatis)
-# VITE_API_BASE_URL=http://localhost:8000/api
+Jangan menjalankan migration/reset terhadap database berisi data tanpa prosedur dan approval yang sesuai.
 
-# 3. Jalankan server development
+### Frontend React/Vite
+
+Di terminal terpisah dari root repository:
+
+```powershell
+npm ci
+Copy-Item .env.example .env
 npm run dev
 ```
 
-Aplikasi dapat diakses pada browser di: `http://localhost:5173`
+Frontend tersedia secara default di `http://localhost:5173`, API lokal di `http://127.0.0.1:8000/api/v1`. Sesuaikan `VITE_API_BASE_URL` bila alamat Laravel berbeda. Untuk production, mock fallback harus dinonaktifkan agar gangguan API tidak disamarkan sebagai data katalog contoh.
 
-### Build untuk Produksi
-```bash
-npm run build
-```
-Hasil build siap dideploy ke platform hosting (seperti Vercel) yang berada di direktori `dist/`.
+## Dokumentasi
 
----
+- [Backend Laravel dan command operasional](backend/README.md)
+- [Kontrak canonical API v1](docs/API_DOCUMENTATION.md)
+- [Panduan deployment](docs/DEPLOYMENT_GUIDE.md)
+- [Panduan dataset dan provenance](docs/DATA_GUIDE.md)
+- [Panduan pengguna](docs/USER_GUIDE.md)
+- [Dokumentasi service GenAI](README_Gen_AI.md)
+- [Spesifikasi API historis frontend](LARAVEL_API_SPEC.md) — untuk kontrak terkini, gunakan dokumentasi API v1 di atas.
 
-## 🤝 Kolaborasi dengan Backend Laravel
-Untuk format request-response dan pembuatan endpoint di Laravel oleh rekan tim (Arrafi), silakan membaca dokumentasi panduan lengkap pada [LARAVEL_API_SPEC.md](file:///d:/Dicoding/CAPSTONE%20PROJECT/LARAVEL_API_SPEC.md).
+## Tim A26-CS258
 
----
+- Muhammad Arrafi Rakka — Backend Developer
+- Victor Kenji Santoso — Frontend Developer
+- Muhammad Arifin Ilham — Data Science Specialist
+- Najwa Agustin — Data Science Specialist
+- Wina Okta Ramadhani — Next-Gen AI Engineer
+- Aditya Mahyudi Ramadhan — Next-Gen AI Engineer
 
-## 📖 Panduan Penggunaan Aplikasi
+## Keamanan dan data
 
-Bagian ini merupakan **Dokumen Guideline Penggunaan Produk Catalog IQ** bagi calon pembeli, staf operasional CV Wahana Karya, dan penguji sistem mulai dari membuka aplikasi hingga memperoleh hasil. *(Versi dokumen terpisah juga tersedia di [USER_GUIDE.md](./USER_GUIDE.md)).*
-
-### 1. Membuka Aplikasi & Memahami Indikator Status API
-1. Buka website melalui tautan produksi yang telah dideploy, atau jalankan secara lokal di folder root menggunakan `npm run dev` lalu akses `http://localhost:5173`.
-2. Perhatikan **bar informasi paling atas (Topbar)** dan klik tombol `API:` untuk melihat status koneksi & menu pengujian UI:
-   - **`API: Laravel Active` (Titik Hijau):** Website terhubung aktif ke Backend Laravel (`/api/v1/health`) dan mengambil data langsung dari database.
-   - **`API: Mock Ready` (Ikon Server Biru):** Server backend belum menyala; mode *Smart Fallback* aktif otomatis dengan 11 produk *Product Master V8* agar seluruh fitur tetap dapat dijalankan tanpa error.
-   - **Panel Pengujian UI State (Black-Box QA):** Pilihan `Normal`, `Simulasi Loading State`, `Simulasi Empty State`, dan `Simulasi Error State` untuk menguji ketahanan tampilan setiap halaman.
-
-### 2. Menelusuri Katalog, Pencarian & Filter Kategori
-1. Pada halaman utama (`/`), ketik kata kunci perangkat pada kolom pencarian (contoh: `laptop`, `notebook`, `desktop`, `komputer`, `kamera`, `lensa sony`, atau `printer`).
-2. Klik pil **Kategori** di atas daftar produk untuk menyaring kategori (`Laptop & Notebook`, `PC Desktop & AIO`, `Printer & Scanner`, `Aksesoris & Periferal`, `Jaringan & Networking`, `Server & Storage`), dan gunakan dropdown **Urutan** untuk mengurutkan berdasarkan harga termurah/tertinggi atau nama A–Z.
-3. **Arti Pesan & Label pada Kartu Produk:**
-   - **Pil Hijau `Tayang`:** Produk aktif tayang di etalase dan siap langsung dipesan (`WK-003`, `WK-010`, `WK-011`).
-   - **Pil Kuning `Turun Tayang • Cek PIC`:** Produk berstatus *Tidak Tayang (Turun Tayang)* di etalase tetapi tetap dapat disediakan sesuai permintaan pembeli dengan konfirmasi terlebih dahulu ke Pak Dwi (PIC).
-   - **Pil Merah `Kurasi Ditolak` / `Tidak Diproduksi`:** Produk berstatus kurasi ditolak atau sudah tidak diproduksi (`WK-005`, `WK-008`); silakan hubungi Pak Dwi untuk alternatif produk setara.
-   - **Angka pada Pil Kategori `(0)` & Tampilan *Empty State* ("Belum Ada Produk di Kategori ..."):** Menunjukkan kategori tersebut (*Jaringan & Networking* atau *Server & Storage*) belum memiliki produk terdaftar di katalog, atau kata kunci tidak ditemukan. Anda dapat menekan **Lihat Semua Kategori** atau **Ajukan Indent ke Pak Dwi** untuk memesan produk tersebut secara khusus.
-   - **Tampilan *Error State* ("Gagal Mengambil Data Katalog"):** Muncul apabila permintaan API ke backend gagal/timeout; klik tombol **Coba Muat Ulang** untuk memanggil API kembali.
-
-### 3. Melihat Detail Spesifikasi (KAK) & Menghubungi WhatsApp PIC
-1. Klik tombol **Pratinjau** pada kartu produk untuk membuka jendela ringkas di halaman yang sama, atau klik **Detail** untuk membuka halaman spesifikasi lengkap (`/product/:id`).
-2. Gunakan kontrol **Jumlah Unit (`-` / `+`)** untuk menghitung total estimasi anggaran pengadaan (HPS).
-3. Klik tombol hijau **Chat WhatsApp Pak Dwi (`N Unit`)**.
-4. **Arti Hasil:** Sistem otomatis membuka WhatsApp menuju nomor resmi PIC CV Wahana Karya (**Pak Dwi**) dengan pesan pra-isi berisi nama produk, kode SKU, jumlah unit yang dibutuhkan, serta total estimasi harga guna mempercepat penerbitan **Surat Penawaran Harga (SPH)**.
-
-### 4. Konsultasi Spesifikasi Menggunakan AI Chatbot (RAG)
-1. Buka menu **AI Consultant (RAG)** di navigasi atas (`/chatbot`) atau klik tombol melayang **AI Assistant** di pojok kanan bawah.
-2. Ketik pertanyaan Anda (contoh: *"Printer Epson EcoTank L6290 dan L5290 yang sedang tayang"* atau *"Detail Video Conference Camera Logitech GROUP (WK-003)"*) atau klik salah satu pertanyaan rekomendasi di panel kiri, lalu tekan **Kirim**.
-3. **Arti Pesan, Badge, & Hasil Chatbot:**
-   - **Status `Mode Response Sementara (Simulasi Lokal)` vs `Terhubung ke AI API Backend`:** Menjelaskan apakah jawaban dihasilkan oleh modul simulasi lokal atau layanan AI RAG live (FastAPI/Flask melalui Laravel).
-   - **Badge `Intent: ...`:** Menunjukkan kategori maksud pertanyaan pengguna yang dikenali sistem (mis. `product_recommendation`, `product_catalog_search`, `non_catalog_product_request`, `human_consultation`).
-   - **Respons Guardrails (`Intent: out_of_scope_guardrail`):** Jika pertanyaan keluar dari konteks pengadaan komputer/IT UMKM (mis. menanyakan cuaca atau resep), chatbot akan menolak dengan sopan dan mengarahkan pengguna kembali ke topik pengadaan CV Wahana Karya.
-   - **Produk Terkait & Sumber RAG:** Menampilkan referensi dokumen/katalog dasar jawaban AI beserta tautan langsung ke halaman detail produk terkait.
-
-### 5. Memantau Executive Dashboard Analitik (Untuk Pemilik/Staf UMKM)
-1. Buka menu **Executive Dashboard** di navigasi atas (`/dashboard`).
-2. **Autentikasi Staf (jika Backend Laravel aktif):** Masukkan **Email Staf** dan **Password** pada kartu **Login Staf UMKM** (`POST /api/v1/auth/login`), atau klik **Atau pratinjau Dashboard dengan Data Simulasi Lokal** untuk melihat mode demo tanpa server. Gunakan tombol **Logout Staf** di header bila ingin keluar.
-3. Tinjau **4 Kartu Statistik Utama**, panel ringkasan transaksi aktual vs simulasi (jika tersedia dari Laravel V1), serta dua grafik interaktif (**Grafik Tren Pencarian & Konsultasi Mingguan** dan **Grafik Donat Proporsi Kategori**; arahkan kursor pada batang/segmen grafik untuk melihat rincian angka).
-4. Pada tabel **Riwayat Pengadaan & Pesanan**, gunakan tombol filter **Semua / Aktual UMKM / Simulasi Sintetis** untuk memilah transaksi.
-5. **Arti Label Penting pada Dashboard:**
-   - **Badge Hijau `✓ Data Aktual UMKM`:** Menandai riwayat transaksi nyata dari CV Wahana Karya yang menjadi acuan asli bisnis.
-   - **Badge Kuning `Simulasi (Sintetis)`:** Menandai data pesanan buatan yang dibuat khusus untuk simulasi pengujian agar tidak tercampur dengan data transaksi asli.
-   - **Tabel *Aktivitas Search Logs Pengguna*:** Menampilkan kata kunci yang dicari pengunjung beserta jumlah hasil (`N Ditemukan` atau `0 Ditemukan`). Pencarian dengan hasil `0 Ditemukan` membantu pemilik UMKM mengidentifikasi perangkat yang diminati pasar tetapi belum tersedia di katalog.
+Jangan commit `.env`, API key, token, private key, database lokal, atau dataset transaksi/search privat. Gunakan `.env.example` sebagai template aman. Tinjau dry-run dan pastikan target environment sebelum menjalankan importer.
